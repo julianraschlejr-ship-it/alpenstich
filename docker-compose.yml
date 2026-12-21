@@ -1,0 +1,27 @@
+# Lokal oder auf einem kleinen Server: App + PostgreSQL/PostGIS.
+# Vor dem Start: POSTGRES_PASSWORD setzen (z. B. in .env neben dieser Datei).
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: alpenstich
+      POSTGRES_USER: alpenstich
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD fehlt}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on: [db]
+    ports:
+      - "127.0.0.1:3000:3000"   # nur lokal; davor HTTPS-Reverse-Proxy (Caddy/nginx)
+    environment:
+      DATABASE_URL: postgres://alpenstich:${POSTGRES_PASSWORD}@db:5432/alpenstich
+      DEMO_ENABLED: ${DEMO_ENABLED:-false}
+      MAP_PROVIDER: ${MAP_PROVIDER:-swisstopo}
+      ROUTING_PROVIDER: ${ROUTING_PROVIDER:-}
+      ORS_API_KEY: ${ORS_API_KEY:-}
+      TOMTOM_API_KEY: ${TOMTOM_API_KEY:-}
+volumes:
+  pgdata:

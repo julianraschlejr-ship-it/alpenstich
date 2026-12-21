@@ -1,0 +1,8 @@
+node_modules
+.next
+.data
+e2e/out
+test-results
+.env*
+!.env.example
+.git

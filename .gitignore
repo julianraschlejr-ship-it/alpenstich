@@ -1,0 +1,10 @@
+node_modules
+.next
+.data
+.env
+.env.local
+test-results
+e2e/out
+*.tsbuildinfo
+next-env.d.ts
+public/vendor
