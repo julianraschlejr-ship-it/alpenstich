@@ -19,7 +19,10 @@ interface MapConfig {
 }
 let workerSet = false;
 let configPromise: Promise<MapConfig> | null = null;
-const getConfig = () => (configPromise ??= fetch("/api/config").then((r) => r.json()).catch(() => ({ light: null, dark: null, attribution: "", provider: "none" })));
+// Statische Vorschau (ohne Server) setzt window.__ALPENSTICH_PREVIEW
+type PreviewHooks = { workerUrl?: string; config?: { light: string | null; dark: string | null; attribution: string; provider: string } };
+const preview = () => (typeof window !== "undefined" ? (window as unknown as { __ALPENSTICH_PREVIEW?: PreviewHooks }).__ALPENSTICH_PREVIEW : undefined);
+const getConfig = () => (configPromise ??= preview()?.config ? Promise.resolve(preview()!.config!) : fetch("/api/config").then((r) => r.json()).catch(() => ({ light: null, dark: null, attribution: "", provider: "none" })));
 
 const COLORS = {
   light: { rider: "#d6336c", car: "#1864ab", casing: "#ffffff", bg: "#e9ecef", trail: "#495057", gap: "#868e96" },
@@ -69,7 +72,7 @@ export default function RaceMap({ snap, now, mode, onModeChange, showDeviceCards
     let map: MlMap | null = null;
     (async () => {
       if (!workerSet) {
-        maplibregl.setWorkerUrl("/vendor/maplibre-gl-worker.mjs");
+        maplibregl.setWorkerUrl(preview()?.workerUrl ?? "/vendor/maplibre-gl-worker.mjs");
         workerSet = true;
       }
       const cfg = await getConfig();

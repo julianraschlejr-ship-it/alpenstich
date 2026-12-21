@@ -8,3 +8,4 @@ e2e/out
 *.tsbuildinfo
 next-env.d.ts
 public/vendor
+preview/dist/

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alpenstich Race Control – Vorschau</title>
+<meta name="claude:search" content="Klickbare Vorschau einer Einsatzleitstelle für eine lange Velofahrt mit Begleitauto. Eine Karte zeigt Fahrerroute, Autoroute und beide Live-Positionen, dazu Ansichten für Fahrer, Fahrzeug, Roadbook und Notfall. Eine aufgezeichnete, fiktive Demo-Fahrt lässt sich abspielen und vorspulen, ähnlich einem Race-Tracker oder Flottenkarte.">
+<script>(function(){try{var t=document.documentElement.dataset.theme;if(!t){t=localStorage.getItem('alpenstich.theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}})();</script>
+<link rel="stylesheet" href="main.css">
+<style>
+.pv-load{min-height:100vh;display:grid;place-content:center;gap:12px;text-align:center;font:16px/1.5 system-ui,sans-serif;color:var(--text)}
+.pv-page{padding-bottom:96px}
+.pv-page .app{height:calc(100vh - 92px)}
+.pv-bar{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);width:min(820px,calc(100vw - 12px));z-index:1000;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.25);padding:6px 8px;display:grid;gap:6px;font-size:13px}
+.pv-row{display:flex;gap:6px;align-items:center}
+.pv-bar select{width:auto;flex:none;font-size:16px;padding:3px 4px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text)}
+.pv-bar input[type=range]{flex:1 1 auto;width:auto;min-width:60px;accent-color:var(--rider)}
+.pv-bar .btn{flex:none;white-space:nowrap}
+.pv-time{font-variant-numeric:tabular-nums;font-weight:650;white-space:nowrap}
+.pv-views{display:flex;gap:6px;overflow-x:auto;align-items:center;scrollbar-width:none}
+@media(max-width:520px){.pv-day{display:none}.pv-bar select{font-size:15px}}
+.pv-note{color:var(--muted);white-space:nowrap;font-size:12px;padding-left:4px}
+.pv-fab{position:fixed;right:12px;bottom:12px;z-index:1000;border-radius:20px;padding:10px 14px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:650;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.pv-toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:1001;background:var(--text);color:var(--bg);padding:10px 14px;border-radius:8px;max-width:min(520px,90vw);font-size:14px}
+</style>
+</head>
+<body>
+<div id="root"><div class="pv-load">Alpenstich Race Control – Vorschau wird geladen …</div></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>
