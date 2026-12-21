@@ -10,6 +10,10 @@
   die Geodaten-Spalten/Indizes, alle Berechnungen laufen trotzdem.
 - **HTTPS** zwingend (Tracker senden Tokens, Cookies sind `Secure`).
 
+## Variante 0: Railway (ohne Befehle)
+
+Siehe [RAILWAY.md](RAILWAY.md). Ersteinrichtung im Browser unter `/setup`. Sie ist nur möglich, solange es kein echtes Projekt mit Admin gibt, und nur mit `SETUP_TOKEN` (mindestens 12 Zeichen). `railway.json` setzt den Health-Check (`/api/health`) und genau eine Instanz.
+
 ## Variante A: kleiner VPS mit Docker Compose (empfohlen)
 
 1. Server (z. B. 2 vCPU / 2–4 GB RAM, Standort CH/EU) mit Docker und Docker Compose.

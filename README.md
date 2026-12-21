@@ -9,6 +9,11 @@ mit Zeit, Alter, Genauigkeit, Tempo, Akku und Status LIVE / VERZÖGERT / OFFLINE
 
 ![Command Center](docs/screenshots/05-one-map-both.png)
 
+## Echt betreiben (am einfachsten)
+
+Schritt-für-Schritt ohne Befehle: **[docs/RAILWAY.md](docs/RAILWAY.md)** (Railway, App + Datenbank,
+Ersteinrichtung im Browser unter `/setup` mit `SETUP_TOKEN`).
+
 ## Schnellstart (lokal, Demo-Modus)
 
 Voraussetzung: Node.js 22 (oder 20.9+). Keine Datenbank nötig – ohne `DATABASE_URL`

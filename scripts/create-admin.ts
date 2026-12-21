@@ -2,7 +2,7 @@
  * Echtes Projekt + Admin-Zugang anlegen (ohne Demo-Daten):
  *   npm run create-admin -- --email you@example.ch --name "Vorname Name" [--project "Alpenstich 2027"]
  * Das Passwort wird interaktiv abgefragt (oder via ADMIN_PASSWORD), nie als Argument.
- * Die Roadbook-Kandidaten S01–S08 und Fallbacks werden OHNE Pins als „Entwurf“ angelegt.
+ * Die Stopp-Kandidaten an der Route (S01–S09, Fallbacks) werden OHNE Pins als „Entwurf“ angelegt.
  */
 import readline from "node:readline";
 import { migrate, openDb } from "../src/lib/server/db";

@@ -24,6 +24,28 @@ export const ROADBOOK_CANDIDATES: Array<{ code: string; name: string; km: number
   { code: "F-VER", name: "Versoix", km: 500, kind: "fallback" },
 ];
 
+/**
+ * Kandidaten für ECHTE Projekte: Orte an der Fahrer-GPX (Strava-Route via Flüela, Oberalp, Furka,
+ * Grimsel, Jaunpass). km = Projektion des Ortszentrums auf die GPX (gerundet). OHNE Pins:
+ * Treffpunkt und Parkplatz-Einfahrt setzt und bestätigt die Crew selbst.
+ */
+export const ROUTE_CANDIDATES: Array<{ code: string; name: string; km: number; kind: "planned" | "fallback" }> = [
+  { code: "S01", name: "Davos", km: 66.7, kind: "planned" },
+  { code: "S02", name: "Thusis", km: 111.2, kind: "planned" },
+  { code: "S03", name: "Ilanz", km: 145.8, kind: "planned" },
+  { code: "S04", name: "Andermatt", km: 207.4, kind: "planned" },
+  { code: "S05", name: "Grimselpass", km: 244.7, kind: "planned" },
+  { code: "S06", name: "Brienz", km: 289.5, kind: "planned" },
+  { code: "S07", name: "Jaun", km: 367.0, kind: "planned" },
+  { code: "S08", name: "Châtel-St-Denis", km: 408.7, kind: "planned" },
+  { code: "S09", name: "Morges", km: 451.1, kind: "planned" },
+  { code: "F-SUS", name: "Susch", km: 38.0, kind: "fallback" },
+  { code: "F-DIS", name: "Disentis", km: 175.8, kind: "fallback" },
+  { code: "F-SPI", name: "Spiez", km: 323.7, kind: "fallback" },
+  { code: "F-BUL", name: "Bulle", km: 388.6, kind: "fallback" },
+  { code: "F-NYO", name: "Nyon", km: 477.2, kind: "fallback" },
+];
+
 const DEFAULT_MATERIALS = [
   { label: "Flaschentausch (volle Flaschen bereit)", done: false },
   { label: "Leergut / Verpackungsmüll übernehmen", done: false },
@@ -56,11 +78,11 @@ export async function seedProducts(db: Db, projectId: string, inventory?: Record
   }
 }
 
-/** Legt ein echtes (leeres) Projekt mit Kandidaten an. */
+/** Legt ein echtes (leeres) Projekt mit Kandidaten (ohne Pins) an. */
 export async function createProject(db: Db, name: string, adminUserId: string) {
   const p = await db.one<{ id: string }>(`insert into projects(name, settings) values ($1, $2::jsonb) returning id`, [name, JSON.stringify(DEFAULT_SETTINGS)]);
   await db.query(`insert into memberships(project_id, user_id, role) values ($1,$2,'admin')`, [p!.id, adminUserId]);
-  await seedCandidates(db, p!.id);
+  await seedCandidates(db, p!.id, ROUTE_CANDIDATES);
   await seedProducts(db, p!.id);
   return p!.id;
 }

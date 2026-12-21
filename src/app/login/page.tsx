@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/client/api";
@@ -10,8 +11,10 @@ export default function Login() {
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [demo, setDemo] = useState(false);
+  const [setup, setSetup] = useState(false);
   useEffect(() => {
     fetch("/api/config").then((r) => r.json()).then((c) => setDemo(!!c.demoEnabled)).catch(() => {});
+    fetch("/api/setup").then((r) => r.json()).then((s) => setSetup(!!s.needed)).catch(() => {});
   }, []);
   const demoLogin = async (role: string, target: string) => {
     setBusy(true);
@@ -60,6 +63,15 @@ export default function Login() {
           Anmelden
         </button>
       </form>
+      {setup && (
+        <div className="card col">
+          <b>Noch kein Projekt eingerichtet</b>
+          <div className="small muted">Beim ersten Start legst du hier dein Projekt und deinen Admin-Zugang an.</div>
+          <Link className="btn" href="/setup">
+            Zur Ersteinrichtung
+          </Link>
+        </div>
+      )}
       {demo && (
         <div className="card col">
           <div className="spread">
