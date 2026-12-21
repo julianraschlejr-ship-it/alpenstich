@@ -12,15 +12,15 @@ export type FollowMode = "beide" | "fahrer" | "auto" | "stopp" | "strecke";
 export const FOLLOW_LABEL: Record<FollowMode, string> = { beide: "Beide sehen", fahrer: "Fahrer folgen", auto: "Auto folgen", stopp: "Nächster Stopp", strecke: "Gesamte Strecke" };
 
 interface MapConfig {
-  light: string | null;
-  dark: string | null;
+  light: string | StyleSpecification | null;
+  dark: string | StyleSpecification | null;
   attribution: string;
   provider: string;
 }
 let workerSet = false;
 let configPromise: Promise<MapConfig> | null = null;
 // Statische Vorschau (ohne Server) setzt window.__ALPENSTICH_PREVIEW
-type PreviewHooks = { workerUrl?: string; config?: { light: string | null; dark: string | null; attribution: string; provider: string } };
+type PreviewHooks = { workerUrl?: string; config?: MapConfig | Promise<MapConfig> };
 const preview = () => (typeof window !== "undefined" ? (window as unknown as { __ALPENSTICH_PREVIEW?: PreviewHooks }).__ALPENSTICH_PREVIEW : undefined);
 const getConfig = () => (configPromise ??= preview()?.config ? Promise.resolve(preview()!.config!) : fetch("/api/config").then((r) => r.json()).catch(() => ({ light: null, dark: null, attribution: "", provider: "none" })));
 

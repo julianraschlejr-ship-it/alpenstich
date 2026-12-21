@@ -1,6 +1,6 @@
 import type { Db } from "@/lib/server/db";
 import { deleteProject } from "@/lib/server/services";
-import { findDemoProject, seedDemo } from "./seed";
+import { findDemoProject, seedDemo, type DemoRouteOverride } from "./seed";
 import { initSim, stopSimTimers } from "./sim";
 
 export const demoEnabled = () => process.env.DEMO_ENABLED !== "false";
@@ -23,12 +23,12 @@ export async function ensureDemo(db: Db): Promise<string> {
 }
 
 /** „Demo zurücksetzen“: Demo-Projekt komplett löschen und neu erzeugen. Echte Projekte bleiben unberührt. */
-export async function resetDemo(db: Db, opts: { rate?: number; running?: boolean } = {}): Promise<string> {
+export async function resetDemo(db: Db, opts: { rate?: number; running?: boolean; route?: DemoRouteOverride } = {}): Promise<string> {
   stopSimTimers();
   const old = await findDemoProject(db);
   if (old) await deleteProject(db, old);
   globalThis.__routeCache?.clear();
-  const id = await seedDemo(db);
+  const id = await seedDemo(db, opts.route);
   await initSim(db, id, opts);
   return id;
 }

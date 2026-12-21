@@ -34,5 +34,7 @@ await build({
 });
 fs.copyFileSync(path.join(root, "preview", "index.html"), path.join(dist, "index.html"));
 fs.copyFileSync(path.join(root, "node_modules", "maplibre-gl", "dist", "maplibre-gl-worker.mjs"), path.join(dist, "maplibre-gl-worker.js"));
-execFileSync("npx", ["tsx", path.join(root, "preview", "frames.ts"), dist, process.argv[2] ?? "3"], { cwd: root, stdio: "inherit" });
+// Optional: echte Fahrer-GPX (PREVIEW_GPX) und vorab geladene Kartenkacheln (PREVIEW_TILES, aus preview/tiles.mjs)
+execFileSync("npx", ["tsx", path.join(root, "preview", "frames.ts"), dist, process.argv[2] ?? "3", process.env.PREVIEW_GPX ?? ""], { cwd: root, stdio: "inherit" });
+if (process.env.PREVIEW_TILES) fs.cpSync(path.join(process.env.PREVIEW_TILES, "tiles"), path.join(dist, "tiles"), { recursive: true }); // aus preview/tiles.py
 for (const f of fs.readdirSync(dist)) console.log(f.padEnd(28), (fs.statSync(path.join(dist, f)).size / 1e6).toFixed(2), "MB");

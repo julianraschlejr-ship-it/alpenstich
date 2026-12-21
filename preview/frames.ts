@@ -11,14 +11,17 @@ import { getSim, simAction, tickSim } from "../src/lib/demo/sim";
 import { buildSnapshot } from "../src/lib/server/state";
 import { clockNow } from "../src/lib/server/repo";
 import { DEMO_USERS } from "../src/lib/demo/seed";
+import { realRouteOverride } from "./realroute";
 
 const out = process.argv[2] ?? "preview/dist";
 const stepMin = Number(process.argv[3] ?? 2);
+// Optional: echte Fahrer-GPX (Pfad); sonst die erfundene Demo-Route
+const gpxPath = process.argv[4] || process.env.PREVIEW_GPX || "";
 
 async function main() {
   const db = await openDb({ memory: true });
   await migrate(db);
-  const pid = await resetDemo(db, { running: false });
+  const pid = await resetDemo(db, { running: false, route: gpxPath ? realRouteOverride(fs.readFileSync(gpxPath, "utf8")) : undefined });
   const nav = await db.one<{ id: string }>(`select id from users where email=$1`, [DEMO_USERS[1].email]);
   const actor = { id: nav!.id, label: "Vorschau" };
   // Szenarien zu festen Zeiten (Minuten nach Start) – zeigen Ausnahmefälle in der Vorschau

@@ -51,7 +51,7 @@ export function TopBar({ snap, now, state, children }: { snap: Snapshot | null; 
   const pending = outbox.filter((o) => o.projectId === pid);
   return (
     <>
-      {snap.project.isDemo && <div className="demo-banner">DEMO-MODUS · FIKTIVE ROUTE, PINS UND POSITIONEN · NICHT FÜR DEN REALEN EINSATZ</div>}
+      {snap.project.isDemo && <div className="demo-banner">{snap.route && !snap.route.isDemo ? "DEMO-MODUS · ECHTE FAHRER-GPX · STOPPS, PINS, POSITIONEN UND AUTOSTRECKE FIKTIV · NICHT FÜR DEN REALEN EINSATZ" : "DEMO-MODUS · FIKTIVE ROUTE, PINS UND POSITIONEN · NICHT FÜR DEN REALEN EINSATZ"}</div>}
       {(!state.online || state.fromCache) && (
         <div className="offline-banner" data-testid="offline-banner">
           OFFLINE / KEINE VERBINDUNG – Daten Stand {state.fetchedAt ? formatClock(state.fetchedAt) : "unbekannt"}. Positionen können veraltet sein.

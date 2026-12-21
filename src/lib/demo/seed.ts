@@ -33,9 +33,9 @@ const DEFAULT_MATERIALS = [
   { label: "Bike-Check: Reifen, Bremsen, Kette", done: false },
 ];
 
-export async function seedCandidates(db: Db, projectId: string) {
+export async function seedCandidates(db: Db, projectId: string, list = ROADBOOK_CANDIDATES) {
   let order = 10;
-  for (const c of ROADBOOK_CANDIDATES.sort((a, b) => a.km - b.km)) {
+  for (const c of [...list].sort((a, b) => a.km - b.km)) {
     await db.query(
       `insert into stops(project_id, code, name, planned_km, kind, status, active, sort_order, materials, max_stop_min, access_notes)
        values ($1,$2,$3,$4,$5,'draft',$6,$7,$8::jsonb,$9,$10) on conflict (project_id, code) do nothing`,
@@ -75,8 +75,25 @@ export const DEMO_USERS = [
 /** Demo-Start: fiktiv Sa 10.07.2027 04:00 Europe/Zurich (= 02:00 UTC, Sommerzeit). */
 export const DEMO_START = Date.parse("2027-07-10T02:00:00Z");
 
-export async function seedDemo(db: Db): Promise<string> {
-  const settings = { ...DEFAULT_SETTINGS, borderKm: 520, backupContact: { name: "Backup-Kontakt (DEMO)", phone: "+41 79 000 00 99" }, emergencyNotes: "DEMO: Vereinbarter Fallback bei Funkloch: am nächsten bestätigten Stopp warten, nach 30 min telefonieren." };
+/**
+ * Optional: Demo mit einer echten Fahrer-GPX statt der erfundenen Route (nur für die Vorschau).
+ * Stopps, Pins, Gefahren und Positionen bleiben fiktiv und als DEMO markiert.
+ */
+export interface DemoRouteOverride {
+  gpx: string;
+  fileName: string;
+  label: string;
+  /** Orte an der Route; km wird per Projektion auf die GPX bestimmt. */
+  candidates: Array<{ code: string; name: string; lat: number; lon: number; kind: "planned" | "fallback" }>;
+  /** Code des Stopps ohne Pins (dort setzt man im Ablauf selbst die Pins). */
+  withoutPins: string;
+  passes: Array<{ name: string; km: number }>;
+  hazards: Array<{ name: string; km: number; sev: string; kind?: string }>;
+  borderKm: number | null;
+}
+
+export async function seedDemo(db: Db, override?: DemoRouteOverride): Promise<string> {
+  const settings = { ...DEFAULT_SETTINGS, borderKm: override ? override.borderKm : 520, backupContact: { name: "Backup-Kontakt (DEMO)", phone: "+41 79 000 00 99" }, emergencyNotes: "DEMO: Vereinbarter Fallback bei Funkloch: am nächsten bestätigten Stopp warten, nach 30 min telefonieren." };
   const p = await db.one<{ id: string }>(
     `insert into projects(name, is_demo, planned_start_at, settings) values ($1, true, $2, $3::jsonb) returning id`,
     ["DEMO · Projekt Alpenstich", new Date(DEMO_START), JSON.stringify(settings)],
@@ -89,7 +106,14 @@ export async function seedDemo(db: Db): Promise<string> {
   }
   const admin = await db.one<{ id: string }>(`select id from users where email=$1`, [DEMO_USERS[0].email]);
   const actor: Actor = { id: admin!.id, label: "Demo-Setup" };
-  await seedCandidates(db, projectId);
+  let candidates = ROADBOOK_CANDIDATES;
+  if (override) {
+    const { parseGpx, buildRouteModel } = await import("@/lib/core/gpx");
+    const { RouteIndex } = await import("@/lib/core/route");
+    const idx = new RouteIndex(buildRouteModel(parseGpx(override.gpx)).points);
+    candidates = override.candidates.map((c) => ({ code: c.code, name: c.name, kind: c.kind, km: Math.round(idx.nearest(c)!.m / 100) / 10 }));
+  }
+  await seedCandidates(db, projectId, candidates);
   await seedProducts(db, projectId, {
     "PF 30 Gel": 30,
     "PF 30 Chew": 20,
@@ -99,13 +123,15 @@ export async function seedDemo(db: Db): Promise<string> {
     "Wasser (Flasche)": 12,
   });
   // Fiktive Route durch die ECHTE Import-Pipeline
-  const gpx = demoGpx();
-  await importRoute(db, projectId, actor, { name: "DEMO-route-FIKTIV.gpx", bytes: Buffer.from(gpx) }, { activate: true, isDemo: true, label: "DEMO – fiktive Route (nicht real)" });
+  const gpx = override?.gpx ?? demoGpx();
+  await importRoute(db, projectId, actor, { name: override?.fileName ?? "DEMO-route-FIKTIV.gpx", bytes: Buffer.from(gpx) }, { activate: true, isDemo: !override, label: override?.label ?? "DEMO – fiktive Route (nicht real)" });
   const project = (await getProject(db, projectId))!;
   const route = (await loadRoute(db, project.activeRouteVersionId))!;
 
   // Fiktive Demo-Pins für alle Kandidaten AUSSER S04 Andermatt (dort setzt man im Ablauf selbst die Pins).
-  const withPins = new Set(["S01", "S02", "S03", "S05", "S06", "S07", "S08", "F-MEI", "F-WIM", "F-ORO"]);
+  const withPins = override
+    ? new Set(override.candidates.filter((c) => c.code !== override.withoutPins).map((c) => c.code))
+    : new Set(["S01", "S02", "S03", "S05", "S06", "S07", "S08", "F-MEI", "F-WIM", "F-ORO"]);
   const stops = await db.query<{ id: string; code: string; planned_km: number }>(`select id, code, planned_km from stops where project_id=$1`, [projectId]);
   for (const s of stops) {
     if (!withPins.has(s.code)) {
@@ -126,9 +152,15 @@ export async function seedDemo(db: Db): Promise<string> {
     );
   }
   // POIs (Pässe, Gefahren, Grenze) – DEMO
-  for (const a of DEMO_ANCHORS.filter((x) => DEMO_PASSES.includes(x.name)))
-    await db.query(`insert into route_pois(project_id, kind, name, note, lat, lon, route_m, severity, is_demo) values ($1,'pass',$2,$3,$4,$5,$6,'info',true)`, [projectId, a.name, `${a.ele} m (DEMO-Höhe)`, a.lat, a.lon, a.km * 1000]);
-  const hz = [
+  if (override)
+    for (const ps of override.passes) {
+      const pt = route.index.pointAt(ps.km * 1000);
+      await db.query(`insert into route_pois(project_id, kind, name, note, lat, lon, route_m, severity, is_demo) values ($1,'pass',$2,$3,$4,$5,$6,'info',false)`, [projectId, ps.name, pt.ele != null ? `${Math.round(pt.ele)} m (Höhe aus GPX)` : null, pt.lat, pt.lon, ps.km * 1000]);
+    }
+  else
+    for (const a of DEMO_ANCHORS.filter((x) => DEMO_PASSES.includes(x.name)))
+      await db.query(`insert into route_pois(project_id, kind, name, note, lat, lon, route_m, severity, is_demo) values ($1,'pass',$2,$3,$4,$5,$6,'info',true)`, [projectId, a.name, `${a.ele} m (DEMO-Höhe)`, a.lat, a.lon, a.km * 1000]);
+  const hz = override?.hazards ?? [
     { name: "Abfahrt mit Kehren (DEMO)", km: 80, sev: "warn" },
     { name: "Tunnel, Licht einschalten (DEMO)", km: 205, sev: "warn" },
     { name: "Baustelle Ampel (DEMO)", km: 330, sev: "info" },

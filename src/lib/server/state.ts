@@ -421,7 +421,8 @@ export async function buildSnapshot(db: Db, projectId: string, me: { id: string;
       )).map((a) => ({ at: a.at.getTime(), actor: a.actor_label, action: a.action, details: a.details }))
     : [];
 
-  if (project.isDemo) warnings.push({ level: "info", key: "demo", text: "DEMO-MODUS: Route, Pins, Positionen und Autostrecken sind fiktiv." });
+  if (project.isDemo)
+    warnings.push({ level: "info", key: "demo", text: route && !route.isDemo ? "DEMO-MODUS: Die Fahrer-GPX ist echt. Stopps, Pins, Positionen und Autostrecken sind fiktiv." : "DEMO-MODUS: Route, Pins, Positionen und Autostrecken sind fiktiv." });
 
   return {
     generatedAt: now,

@@ -12,12 +12,14 @@ import Fahrzeug from "@/app/p/[pid]/fahrzeug/page";
 import Roadbook from "@/app/p/[pid]/roadbook/page";
 import Notfall from "@/app/p/[pid]/notfall/page";
 import { formatClock, formatDay } from "@/lib/core/time";
+import { previewMapConfig } from "./basemap";
 import { VIEWS, frameCount, frameTime, getState, getVersion, load, setIndex, setPlaying, setSpeed, setView, subscribe, currentSnapshot, type View } from "./shims/player";
 
 (window as unknown as { __ALPENSTICH_PREVIEW: unknown }).__ALPENSTICH_PREVIEW = {
   workerUrl: new URL("maplibre-gl-worker.js", location.href).href,
-  // Kacheln externer Anbieter sind in der Vorschau nicht erlaubt → neutraler Hintergrund
-  config: { light: null, dark: null, attribution: "", provider: "none" },
+  // Externe Kartenanbieter sind in der Vorschau nicht erreichbar → eingebettete swisstopo-Kacheln
+  // (falls beim Bauen vorhanden), sonst neutraler Hintergrund
+  config: previewMapConfig(),
 };
 
 const params = Promise.resolve({ pid: "vorschau" });
@@ -86,7 +88,7 @@ function Bar() {
             {l}
           </button>
         ))}
-        <span className="pv-note">Vorschau · aufgezeichnete Demo-Fahrt · fiktive Daten</span>
+        <span className="pv-note">Vorschau · echte GPX, Rest fiktiv · Karte © swisstopo</span>
       </div>
     </div>
   );
