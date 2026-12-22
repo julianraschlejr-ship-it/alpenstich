@@ -336,7 +336,6 @@ export function MessagesPanel({ snap, now, reload, compact }: { snap: Snapshot; 
         ))}
         {snap.messages.map((m) => {
           const t = MESSAGE_TEMPLATES[m.code];
-          const mine = m.senderUserId === snap.me.id;
           const acked = m.acks.some((a) => a.userId === snap.me.id);
           const stop = stopById(snap, m.stopId);
           return (
@@ -351,7 +350,7 @@ export function MessagesPanel({ snap, now, reload, compact }: { snap: Snapshot; 
                 {m.senderLabel} · {formatAge(m.createdAt, now)} · {DELIVERY_LABEL[m.delivery]}
                 {m.acks.length ? ` (${m.acks.map((a) => a.name).join(", ")})` : ""}
               </div>
-              {!mine && !acked && perms.has("messages.read") && (
+              {!acked && perms.has("messages.read") && (
                 <button
                   className="btn sm"
                   onClick={async () => {

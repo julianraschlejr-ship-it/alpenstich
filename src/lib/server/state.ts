@@ -7,10 +7,10 @@ import { alternativeAfter, isUsable, longGaps, nextStop, stopM } from "@/lib/cor
 import { liveStatus, movingTimeS } from "@/lib/core/tracking";
 import { haversineM } from "@/lib/core/geo";
 import { buildPackage, rangeCheck, sectionNeed, type SectionTargets } from "@/lib/core/fuel";
-import { deliveryState, type MessageCode } from "@/lib/core/messages";
+import { deliveryState, MESSAGE_TEMPLATES, type MessageCode } from "@/lib/core/messages";
 import type { ProgressState } from "@/lib/core/progress";
 import type { DeviceView, LegView, Snapshot, StopView, Warning, HandoverView } from "@/lib/core/snapshot";
-import { formatDuration, km } from "@/lib/core/time";
+import { formatClock, formatDuration, km } from "@/lib/core/time";
 
 const legView = (l: Leg): LegView => ({
   fromStopId: l.fromStopId,
@@ -385,6 +385,16 @@ export async function buildSnapshot(db: Db, projectId: string, me: { id: string;
     });
     const sos = messages.find((m) => m.code === "SOS" && !m.acks.length);
     if (sos) warnings.unshift({ level: "critical", key: "sos", text: `SOS von ${sos.senderLabel} – sofort Funk/Telefon! Notruf 144/112 selbst wählen, falls nötig.` });
+    // Neue, noch von niemandem quittierte Nachrichten gut sichtbar im Einsatz-Bereich (60 min lang)
+    for (const m of messages) {
+      if (m.code === "SOS" || m.acks.length || now - m.createdAt > 60 * 60_000) continue;
+      const t = MESSAGE_TEMPLATES[m.code];
+      warnings.push({
+        level: t.severity === "critical" ? "critical" : "warn",
+        key: `msg-${m.id}`,
+        text: `Nachricht von ${m.senderLabel} (${formatClock(m.createdAt)}): ${t.radio.replace("Sx", stops.find((x) => x.id === m.stopId)?.code ?? "")}${m.body ? ` – ${m.body}` : ` – ${t.meaning}`}. Im Reiter „Nachrichten“ quittieren.`,
+      });
+    }
   }
 
   // ---------- Notfall ----------
