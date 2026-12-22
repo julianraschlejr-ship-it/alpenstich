@@ -48,7 +48,11 @@ export function api<P = Record<string, string>>(
       if (res instanceof Response) return res;
       return NextResponse.json(res ?? { ok: true }, { headers: { "Cache-Control": "no-store" } });
     } catch (e) {
-      return errorResponse(e);
+      const res = errorResponse(e);
+      // Abgelehnte Anfragen protokollieren (nur Methode, Pfad, Status, Meldung – keine Inhalte)
+      if (res.status >= 400 && res.status < 500 && res.status !== 401)
+        console.warn(`[api] ${req.method} ${req.nextUrl.pathname} → ${res.status}: ${e instanceof Error ? e.message.slice(0, 200) : ""}`);
+      return res;
     }
   };
 }

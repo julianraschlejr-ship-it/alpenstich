@@ -31,13 +31,24 @@ export default function RiderView({ params }: { params: Promise<{ pid: string }>
     setSent((s) => ({ ...s, [code]: Date.now() }));
     setTimeout(state.reload, 800);
   };
-  const pendingIds = new Set(outbox.filter((o) => o.projectId === pid).map((o) => (o.body as { code?: string })?.code));
-  const btn = (code: MessageCode, label: string, sub: string, cls = "") => (
-    <button className={`rbtn ${cls} ${pendingIds.has(code) ? "pending" : sent[code] ? "sent" : ""}`} onClick={() => send(code)} data-testid={`rider-${code}`}>
-      {label}
-      <small>{pendingIds.has(code) ? "nicht zugestellt – wird gesendet" : sent[code] ? `gesendet ${formatClock(sent[code])}` : sub}</small>
-    </button>
-  );
+  const pending = new Map(outbox.filter((o) => o.projectId === pid).map((o) => [(o.body as { code?: string })?.code, o]));
+  const btn = (code: MessageCode, label: string, sub: string, cls = "") => {
+    const p = pending.get(code);
+    return (
+      <button className={`rbtn ${cls} ${p ? "pending" : sent[code] ? "sent" : ""}`} onClick={() => send(code)} data-testid={`rider-${code}`}>
+        {label}
+        <small>
+          {p
+            ? p.state === "wartend"
+              ? "nicht zugestellt – wird gesendet"
+              : `NICHT zugestellt: ${p.error ?? "Fehler"} – Funk/Telefon nutzen`
+            : sent[code]
+              ? `gesendet ${formatClock(sent[code])}`
+              : sub}
+        </small>
+      </button>
+    );
+  };
   const fuel = snap.fuel?.current;
   return (
     <div className="rider-view" data-testid="rider-view">

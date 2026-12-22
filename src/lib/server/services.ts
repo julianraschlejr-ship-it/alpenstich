@@ -350,6 +350,7 @@ export async function postMessage(
   const existing = row ?? (await db.one<{ id: string; received_at: Date; project_id: string }>(`select id, received_at, project_id from messages where id=$1`, [m.id]));
   if (!existing || ("project_id" in existing && existing.project_id !== projectId)) throw new ApiError(409, "Nachrichten-ID ungültig");
   publish({ projectId, type: "message" });
+  console.info(`[nachricht] ${m.code} von Rolle ${role}${row ? "" : " (Wiederholung)"}`);
   return { id: existing.id, receivedAt: existing.received_at.getTime(), duplicate: !row };
 }
 
