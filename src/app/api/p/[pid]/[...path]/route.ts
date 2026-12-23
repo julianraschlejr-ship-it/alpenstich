@@ -102,7 +102,7 @@ async function handle(c: Ctx, pid: string, path: string[]) {
 
   /* ---------- Routen ---------- */
   if (a === "routes" && !b && M === "GET") {
-    await auth("project.read");
+    await auth("sensitive.read");
     return { versions: await listRouteVersions(db, pid) };
   }
   if (a === "routes" && !b && M === "POST") {

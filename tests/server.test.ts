@@ -264,6 +264,30 @@ describe("Zugriffskontrolle auf Standortdaten (API)", () => {
     expect(snap.emergency).toBeNull();
     expect(snap.stops.every((s) => s.accessNotes == null && s.materials.length === 0)).toBe(true);
     expect(snap.project.settings.backupContact).toBeNull();
+    // Zuschauer: kein Begleitauto, keine Treffpunkt-/Parkplatz-Koordinaten, keine Warnungen/Protokolle
+    expect(snap.devices.every((d) => d.role === "rider" && d.personName == null)).toBe(true);
+    expect(snap.stops.every((s) => s.rider == null && s.parking == null)).toBe(true);
+    expect(snap.plannedLegs).toHaveLength(0);
+    expect(snap.next).toBeNull();
+    expect(snap.warnings).toHaveLength(0);
+    expect(snap.audit).toHaveLength(0);
+    // Zuschauer kann nichts verändern
+    tokens.guest = (await createSession(db, g!.userId)).token;
+    const st = await call(projectPOST, req("GET", `/api/p/${pid}/state`, "guest"), ["state"]);
+    expect(st.status).toBe(200);
+    const s0 = snap.stops[0];
+    for (const [m, path, body] of [
+      ["POST", "messages", { id: crypto.randomUUID(), code: "MECH", body: null, stopId: null, createdAt: Date.now() }],
+      ["POST", `stops/${s0.id}/status`, { to: "done" }],
+      ["POST", `stops/${s0.id}/event`, { ev: "crew_arrived" }],
+      ["PATCH", `stops/${s0.id}`, { version: s0.version, patch: { active: false } }],
+      ["DELETE", "messages", {}],
+      ["POST", "devices/app", {}],
+      ["POST", "guest-links", { label: "x", hours: 1 }],
+    ] as const) {
+      const r = await call(projectPOST, req(m, `/api/p/${pid}/${path}`, "guest", body), path.split("/"));
+      expect([401, 403], `${m} ${path}`).toContain(r.status);
+    }
     await expect(redeemGuestLink(db, "falsch")).rejects.toMatchObject({ status: 403 });
     // Widerruf beendet auch bereits eingelöste Gast-Zugänge
     const link = await db.one<{ id: string }>(`select id from guest_links where project_id=$1 order by created_at desc limit 1`, [pid]);

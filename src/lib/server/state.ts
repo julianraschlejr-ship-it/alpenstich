@@ -442,7 +442,7 @@ export async function buildSnapshot(db: Db, projectId: string, me: { id: string;
   if (project.isDemo)
     warnings.push({ level: "info", key: "demo", text: route && !route.isDemo ? "DEMO-MODUS: Die Fahrer-GPX ist echt. Stopps, Pins, Positionen und Autostrecken sind fiktiv." : "DEMO-MODUS: Route, Pins, Positionen und Autostrecken sind fiktiv." });
 
-  return {
+  const snapshot: Snapshot = {
     generatedAt: now,
     project: { id: project.id, name: project.name, isDemo: project.isDemo, plannedStartAt: project.plannedStartAt, targetDurationS: project.targetDurationS, settings: sensitive ? S : { ...S, backupContact: null, emergencyNotes: "" } },
     me: { id: me.id, displayName: me.displayName, role, permissions: [...ROLE_PERMISSIONS[role]] },
@@ -476,6 +476,32 @@ export async function buildSnapshot(db: Db, projectId: string, me: { id: string;
     warnings,
     emergency,
     audit,
+  };
+  return role === "guest" ? redactForSpectator(snapshot, route ? (m) => route.index.pointAt(m) : null) : snapshot;
+}
+
+/**
+ * Zuschauer (Gast-Link): nur Fahrer-Fortschritt auf der Route. Kein Begleitauto, keine
+ * Treffpunkt-/Parkplatz-Koordinaten, keine Nachrichten, Warnungen, Notfalldaten oder Protokolle.
+ */
+export function redactForSpectator(s: Snapshot, pointAt: ((m: number) => { lat: number; lon: number } | null) | null): Snapshot {
+  return {
+    ...s,
+    route: s.route ? { ...s.route, filename: "route.gpx", label: null, warnings: [] } : null,
+    pois: s.pois.filter((p) => p.kind === "pass"),
+    devices: s.devices
+      .filter((d) => d.role === "rider")
+      .slice(0, 1)
+      .map((d) => ({ ...d, label: "Fahrer", personName: null, source: "app", trail: d.trail.slice(-20), position: d.position ? { ...d.position, batteryPct: null, source: "app" } : null })),
+    stops: s.stops.map((st) => ({ ...st, rider: null, parking: null, riderPrecision: "none", parkingPrecision: "none", crewArrivedAt: null, plannedCrewEta: null, isDemoPin: false, estimatedPoint: (() => { const p = pointAt?.(st.m); return p ? { lat: p.lat, lon: p.lon } : null; })() })),
+    next: null,
+    plannedLegs: [],
+    fuel: null,
+    messages: [],
+    warnings: [],
+    emergency: null,
+    audit: [],
+    race: { ...s.race, lastSafeSupport: null, assumptions: [] },
   };
 }
 

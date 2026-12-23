@@ -2,6 +2,7 @@
 import { use, useEffect, useState } from "react";
 import { useSnapshot, useNow } from "@/lib/client/useSnapshot";
 import { Readiness } from "@/components/Readiness";
+import { toast } from "@/lib/client/toast";
 import { Gate, TopBar } from "@/components/Shell";
 import { api } from "@/lib/client/api";
 import type { Snapshot } from "@/lib/core/snapshot";
@@ -212,7 +213,7 @@ function Progress({ snap, reload }: { snap: Snapshot; reload: () => void }) {
 function Members({ snap }: { snap: Snapshot }) {
   const [list, setList] = useState<{ members: Array<{ id: string; email: string; display_name: string; role: Role; phone: string | null; revoked_at: string | null; expires_at: string | null; is_guest: boolean }>; guestLinks: Array<{ id: string; label: string; expires_at: string; revoked_at: string | null }> } | null>(null);
   const [f, setF] = useState({ email: "", displayName: "", role: "navigator" as Role, password: "", phone: "" });
-  const [guest, setGuest] = useState<{ label: string; hours: number }>({ label: "Familie", hours: 24 });
+  const [guest, setGuest] = useState<{ label: string; hours: number }>({ label: "Familie & Freunde", hours: 36 });
   const [guestUrl, setGuestUrl] = useState<string | null>(null);
   const load = () => api<typeof list>(`/api/p/${snap.project.id}/members`).then(setList).catch(() => {});
   useEffect(() => {
@@ -277,7 +278,10 @@ function Members({ snap }: { snap: Snapshot }) {
           </button>
         </>
       )}
-      <div className="label">Gast-Link (nur Live-Karte, zeitlich begrenzt)</div>
+      <div className="label">Zuschauer-Link (ohne Konto, nur ansehen)</div>
+      <div className="small muted">
+        Zeigt Karte, Fortschritt, Ankunftszeiten und den Fahrer-Standort – aber kein Begleitauto, keine Treffpunkte, Nachrichten oder Notfalldaten. Zuschauer können nichts verändern. Läuft automatisch ab und lässt sich jederzeit widerrufen.
+      </div>
       <div className="row">
         <input type="text" value={guest.label} onChange={(e) => setGuest({ ...guest, label: e.target.value })} />
         <input type="number" value={guest.hours} min={1} max={72} style={{ width: 80 }} onChange={(e) => setGuest({ ...guest, hours: Number(e.target.value) })} />
@@ -294,10 +298,21 @@ function Members({ snap }: { snap: Snapshot }) {
         </button>
       </div>
       {guestUrl && (
-        <div className="alert warn small">
+        <div className="alert warn small col">
           <span>
-            Nur einmal sichtbar – Link zeigt Live-Standorte! <span className="mono" style={{ wordBreak: "break-all" }}>{guestUrl}</span>
+            Nur jetzt sichtbar – der Link zeigt den Live-Standort des Fahrers. Nur an Personen weitergeben, denen ihr vertraut.
           </span>
+          <span className="mono" style={{ wordBreak: "break-all" }}>{guestUrl}</span>
+          <div className="row">
+            <button className="btn sm" onClick={() => navigator.clipboard?.writeText(guestUrl).then(() => toast("Link kopiert"), () => toast("Kopieren nicht möglich", "warn"))}>
+              Kopieren
+            </button>
+            {typeof navigator !== "undefined" && "share" in navigator && (
+              <button className="btn sm" onClick={() => navigator.share({ title: "Alpenstich live", text: "Verfolge die Fahrt Martina → Genève live:", url: guestUrl }).catch(() => {})}>
+                Teilen …
+              </button>
+            )}
+          </div>
         </div>
       )}
       {list?.guestLinks.map((g) => (

@@ -95,6 +95,9 @@ export default function Login() {
               Crew-Fahrer
             </button>
           </div>
+          <button className="btn" disabled={busy} onClick={() => demoLogin("guest", "/gast")} data-testid="demo-guest">
+            Zuschauer (ohne Konto, nur ansehen)
+          </button>
         </div>
       )}
     </div>

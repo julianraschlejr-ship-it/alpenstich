@@ -191,7 +191,7 @@ export default function RaceMap({ snap, now, mode, onModeChange, showDeviceCards
       {onModeChange && (
         <div className="map-ctrl">
           <div className="seg" role="group" aria-label="Kartenansicht">
-            {(Object.keys(FOLLOW_LABEL) as FollowMode[]).map((k) => (
+            {(snap.me.role === "guest" ? (["fahrer", "strecke"] as FollowMode[]) : (Object.keys(FOLLOW_LABEL) as FollowMode[])).map((k) => (
               <button key={k} className={mode === k && !followPaused ? "on" : ""} onClick={() => (mode === k ? setFollowPaused(false) : onModeChange(k))}>
                 {FOLLOW_LABEL[k]}
               </button>
@@ -214,7 +214,7 @@ export default function RaceMap({ snap, now, mode, onModeChange, showDeviceCards
           <DeviceCard d={car} snap={snap} now={now} />
         </div>
       )}
-      {!compact && (
+      {!compact && snap.me.role !== "guest" && (
         <div className="map-legend">
           <span>
             <span className="legend-line" style={{ borderColor: "var(--rider)" }} />
@@ -233,7 +233,7 @@ export default function RaceMap({ snap, now, mode, onModeChange, showDeviceCards
       )}
       {!snap.route && (
         <div className="noroute-note" data-testid="no-route">
-          <b>Noch keine Route geladen.</b> Admin: Roadbook → Fahrer-GPX → GPX-Datei importieren.
+          <b>Noch keine Route geladen.</b> {snap.me.role === "guest" ? "Die Strecke erscheint, sobald das Team sie hinterlegt hat." : "Admin: Roadbook → Fahrer-GPX → GPX-Datei importieren."}
         </div>
       )}
       {basemap === "blank" && (
@@ -373,6 +373,15 @@ function updateMarkers(map: MlMap, snap: Snapshot, now: number, store: Map<strin
   const nextId = snap.next?.stopId;
   for (const s of snap.stops) {
     const cls = [s.id === nextId ? "next" : "", !["confirmed", "done"].includes(s.status) ? "unconfirmed" : "", s.status === "skipped" ? "skipped" : "", s.status === "done" ? "done" : ""].join(" ");
+    if (snap.me.role === "guest") {
+      // Zuschauer: Verpflegungspunkt nur als Markierung auf der Route (keine Treffpunkt-Koordinaten)
+      if (!s.estimatedPoint || !s.active || s.status === "skipped" || s.kind === "fallback") continue;
+      const k = `spec-${s.id}`;
+      keep.add(k);
+      const eta = s.riderEta && !s.passed && s.status !== "done" ? `<br>Ankunft ca. ${formatClock(s.riderEta.mid)}` : s.status === "done" || s.passed ? "<br>passiert" : "";
+      upsert(map, store, k, [s.estimatedPoint.lon, s.estimatedPoint.lat], `<div class="mk"><div class="mk-stop ${s.status === "done" || s.passed ? "done" : ""}">${esc(s.code)}</div></div>`, `<b>${esc(s.code)} ${esc(s.name)}</b><br>Verpflegung · km ${(s.m / 1000).toFixed(0)}${eta}`, 10);
+      continue;
+    }
     const pop = `<b>${esc(s.code)} ${esc(s.name)}</b><br>${STOP_STATUS_LABEL[s.status]} · ${s.kind}${s.isDemoPin ? " · <b>FIKTIVER DEMO-PIN</b>" : ""}<br>km ${(s.m / 1000).toFixed(1)}${s.mSource === "plan" ? " (Planwert)" : ""}<br>Treffpunkt: ${PRECISION_LABEL[s.riderPrecision]}<br>Parkplatz: ${PRECISION_LABEL[s.parkingPrecision]}`;
     if (s.rider) {
       const k = `stop-${s.id}`;

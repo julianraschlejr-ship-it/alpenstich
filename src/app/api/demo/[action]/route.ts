@@ -26,10 +26,14 @@ export const POST = api<{ action: string }>(async ({ db, req, ip, user }, { acti
   if (!demoEnabled()) throw new ApiError(404, "Demo-Modus deaktiviert");
   if (action === "login") {
     rateLimit(`demo-login:${ip}`, 20);
-    const b = await body(req, z.object({ role: z.enum(["admin", "navigator", "crew_driver", "rider"]) }));
+    const b = await body(req, z.object({ role: z.enum(["admin", "navigator", "crew_driver", "rider", "guest"]) }));
     const pid = await ensureDemo(db);
     const du = DEMO_USERS.find((u) => u.role === b.role)!;
-    const u = await db.one<{ id: string }>(`select id from users where email=$1`, [du.email]);
+    let u = await db.one<{ id: string }>(`select id from users where email=$1`, [du.email]);
+    // ältere Demo-Datenbanken kennen den Demo-Zuschauer noch nicht
+    if (!u) u = await db.one<{ id: string }>(`insert into users(email, display_name) values ($1,$2) returning id`, [du.email, du.name]);
+    const has = await db.one(`select 1 from memberships where project_id=$1 and user_id=$2 and revoked_at is null`, [pid, u!.id]);
+    if (!has) await db.query(`insert into memberships(project_id, user_id, role, phone) values ($1,$2,$3,$4)`, [pid, u!.id, du.role, du.phone]);
     const s = await createSession(db, u!.id, 2);
     return sessionCookie(NextResponse.json({ ok: true, projectId: pid }), s.token, s.expiresAt);
   }

@@ -92,6 +92,7 @@ export const DEMO_USERS = [
   { email: "navigator@demo.alpenstich", name: "Demo Navigator", role: "navigator", phone: "+41 79 000 00 02" },
   { email: "crewfahrer@demo.alpenstich", name: "Demo Crew-Fahrer", role: "crew_driver", phone: "+41 79 000 00 03" },
   { email: "fahrer@demo.alpenstich", name: "Demo Radfahrer", role: "rider", phone: "+41 79 000 00 04" },
+  { email: "zuschauer@demo.alpenstich", name: "Demo Zuschauer", role: "guest", phone: null },
 ] as const;
 
 /** Demo-Start: fiktiv Sa 10.07.2027 04:00 Europe/Zurich (= 02:00 UTC, Sommerzeit). */

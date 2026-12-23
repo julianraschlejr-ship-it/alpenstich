@@ -231,6 +231,11 @@ export function Gate({ state, children }: { state: SnapshotState; children: Reac
   useEffect(() => {
     if (state.status === 401) router.replace("/login");
   }, [state.status, router]);
+  const guestElsewhere = state.snap?.me.role === "guest" && typeof window !== "undefined" && !window.location.pathname.endsWith("/gast");
+  useEffect(() => {
+    if (guestElsewhere && state.snap) router.replace(`/p/${state.snap.project.id}/gast`);
+  }, [guestElsewhere, state.snap, router]);
+  if (guestElsewhere) return <div className="login muted">Weiter zur Zuschaueransicht …</div>;
   if (state.snap) return <>{children}</>;
   if (state.status === 403) return <div className="login card">Kein Zugriff auf dieses Projekt.</div>;
   return <div className="login muted">{state.error ?? "Lade Lage …"}</div>;
