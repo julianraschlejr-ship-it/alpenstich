@@ -81,7 +81,12 @@ export function TopBar({ snap, now, state, children }: { snap: Snapshot | null; 
   const pending = outbox.filter((o) => o.projectId === pid);
   return (
     <>
-      {snap.project.isDemo && <div className="demo-banner">{snap.route && !snap.route.isDemo ? "DEMO-MODUS · ECHTE FAHRER-GPX · STOPPS, PINS, POSITIONEN UND AUTOSTRECKE FIKTIV · NICHT FÜR DEN REALEN EINSATZ" : "DEMO-MODUS · FIKTIVE ROUTE, PINS UND POSITIONEN · NICHT FÜR DEN REALEN EINSATZ"}</div>}
+      {snap.project.isDemo && (
+        <div className="demo-banner">
+          <span className="hide-phone">{snap.route && !snap.route.isDemo ? "DEMO-MODUS · ECHTE FAHRER-GPX · STOPPS, PINS, POSITIONEN UND AUTOSTRECKE FIKTIV · NICHT FÜR DEN REALEN EINSATZ" : "DEMO-MODUS · FIKTIVE ROUTE, PINS UND POSITIONEN · NICHT FÜR DEN REALEN EINSATZ"}</span>
+          <span className="phone-only">DEMO · FIKTIVE DATEN · NICHT FÜR DEN EINSATZ</span>
+        </div>
+      )}
       {(!state.online || state.fromCache) && (
         <div className="offline-banner" data-testid="offline-banner">
           OFFLINE / KEINE VERBINDUNG – Daten Stand {state.fetchedAt ? formatClock(state.fetchedAt) : "unbekannt"}. Positionen können veraltet sein.
@@ -171,20 +176,37 @@ export function TopBar({ snap, now, state, children }: { snap: Snapshot | null; 
   );
 }
 
-export function Warnings({ items, max = 8 }: { items: Warning[]; max?: number }) {
+/**
+ * Hinweise übersichtlich: Kritisches immer sichtbar, sonst nur die ersten `show` Warnungen,
+ * der Rest (und reine Info-Hinweise) eingeklappt.
+ */
+export function Warnings({ items, max = 8, show = 2 }: { items: Warning[]; max?: number; show?: number }) {
+  const [open, setOpen] = useState(false);
   if (!items.length) return null;
   const order = { critical: 0, warn: 1, info: 2 };
+  const sorted = [...items].filter((w) => w.key !== "demo").sort((a, b) => order[a.level] - order[b.level]).slice(0, max);
+  const crit = sorted.filter((w) => w.level === "critical");
+  const rest = sorted.filter((w) => w.level !== "critical");
+  const visible = [...crit, ...rest.filter((w) => w.level === "warn").slice(0, Math.max(0, show - crit.length))];
+  const hidden = sorted.filter((w) => !visible.includes(w));
+  const one = (w: Warning) => (
+    <div key={w.key + w.text} className={`alert icon ${w.level}`}>
+      <span className="alert-ic" aria-hidden>{w.level === "critical" ? "‼" : w.level === "warn" ? "!" : "i"}</span>
+      <span>{w.text}</span>
+    </div>
+  );
+  if (!sorted.length) return null;
   return (
-    <div className="col" data-testid="warnings">
-      {[...items]
-        .sort((a, b) => order[a.level] - order[b.level])
-        .slice(0, max)
-        .map((w) => (
-          <div key={w.key + w.text} className={`alert icon ${w.level}`}>
-            <span className="alert-ic" aria-hidden>{w.level === "critical" ? "‼" : w.level === "warn" ? "!" : "i"}</span>
-            <span>{w.text}</span>
-          </div>
-        ))}
+    <div className="col warnings" data-testid="warnings">
+      {visible.map(one)}
+      {hidden.length > 0 && (
+        <>
+          {open && hidden.map(one)}
+          <button className="btn sm ghost more" onClick={() => setOpen((v) => !v)}>
+            {open ? "Weniger Hinweise" : `${hidden.length} weitere Hinweise anzeigen`}
+          </button>
+        </>
+      )}
     </div>
   );
 }

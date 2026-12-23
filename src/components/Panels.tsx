@@ -73,63 +73,51 @@ export function NextStopPanel({ snap, now, reload }: { snap: Snapshot; now: numb
   const links = stop.parking ? navLinks(stop.parking) : null;
   const riderSt = liveStatus(snap.devices.find((d) => d.role === "rider")?.position?.deviceTime, now, snap.project.settings.thresholds);
   return (
-    <div className="card" data-testid="next-stop">
+    <div className="card nextstop" data-testid="next-stop">
       <div className="spread">
-        <h3 style={{ margin: 0 }}>Nächster Stopp</h3>
+        <div className="label">Nächster Stopp</div>
         <span className="row">
-          {stop.isDemoPin && <span className="badge demo">FIKTIVER PIN</span>}
-          <span className="badge outline">{STOP_KIND_LABEL[stop.kind]}</span>
+          {stop.isDemoPin && <span className="badge demo">FIKTIV</span>}
           {stop.country === "FR" && <span className="badge info">FR</span>}
+          <span className="badge outline">{STOP_KIND_LABEL[stop.kind]}</span>
         </span>
       </div>
-      <div className="big" style={{ marginTop: 4 }}>
+      <div className="big" style={{ marginTop: 2 }}>
         {stop.code} {stop.name}
       </div>
       <div className="muted small">
-        Renn-km {km(stop.m)} · max. {stop.maxStopMin} min Stopp · Parkplatz {PRECISION_LABEL[stop.parkingPrecision]}
+        km {km(stop.m)} · max. {stop.maxStopMin} min Stopp
       </div>
-      <hr className="sep" />
-      <div className="grid2">
-        <div>
-          <div className="label" style={{ color: "var(--rider)" }}>
-            Fahrer
-          </div>
-          <div className="big" data-testid="rider-dist">{km(next.riderDistM)}</div>
-          <div className="tiny muted">ENTLANG DER GPX</div>
-          <div style={{ marginTop: 4 }}>
-            ETA <EtaText eta={next.riderEta} now={now} manual={stop.riderEtaManual} />
-          </div>
-          {riderSt !== "LIVE" && <div className="badge warn">ETA UNSICHER – GPS {riderSt}</div>}
-          {next.riderAirM != null && <div className="tiny muted">Luftlinie (nur Info): {km(next.riderAirM)}</div>}
-        </div>
-        <div>
-          <div className="label" style={{ color: "var(--car)" }}>
-            Auto → Parkplatz
-          </div>
-          <div className="big" data-testid="car-dist">{next.car.arrivedAt ? "vor Ort" : next.car.remainingM != null ? km(next.car.remainingM) : "–"}</div>
-          <div className="tiny muted">{next.car.arrivedAt ? `seit ${formatClock(next.car.arrivedAt)}` : "AUF DER AUTOROUTE"}</div>
-          <div style={{ marginTop: 4 }}>
-            ETA <b className="num">{a.carEta ? formatEta(a.carEta, now) : "unbekannt"}</b>
-          </div>
-          {leg && !leg.ok && <div className="badge crit">Routing ausgefallen</div>}
-          {leg?.ok && <div className="tiny muted">{leg.isDemo ? "DEMO-Routing (synthetisch)" : leg.provider} · {leg.trafficAware ? "mit Verkehrslage" : "ohne Verkehrslage"}</div>}
-          {next.car.airM != null && !next.car.arrivedAt && <div className="tiny muted">Luftlinie (nur Info): {km(next.car.airM)}</div>}
-        </div>
-      </div>
-      <div className={`buffer ${a.status}`} style={{ marginTop: 10 }} data-testid="crew-buffer">
+
+      <div className={`buffer ${a.status} compact`} data-testid="crew-buffer">
         <div className="upper">{CREW_STATUS_LABEL[a.status]}</div>
         <div className="big">{a.bufferS != null ? formatDuration(a.bufferS, true) : "–"}</div>
-        <div className="small">
-          Puffer = früheste Fahrer-Ankunft − (Auto-ETA + {snap.project.settings.prepMin} min Parkieren/Vorbereiten)
-        </div>
         {a.recommendedDepartureAt && (
-          <div className="small" style={{ marginTop: 4 }}>
-            Empfohlene Crew-Abfahrt: <b>{formatEta(a.recommendedDepartureAt, now)}</b> {a.departNow && <span className="badge crit">JETZT</span>}
+          <div className="small">
+            Crew-Abfahrt spätestens <b>{formatEta(a.recommendedDepartureAt, now)}</b> {a.departNow && <span className="badge crit">JETZT</span>}
           </div>
         )}
       </div>
+
+      <div className="tiles">
+        <div className="tile rider">
+          <div className="label">Fahrer</div>
+          <div className="big" data-testid="rider-dist">{km(next.riderDistM)}</div>
+          <div className="small">
+            an <EtaText eta={next.riderEta} now={now} manual={stop.riderEtaManual} />
+          </div>
+          {riderSt !== "LIVE" && <div className="badge warn">GPS {riderSt}</div>}
+        </div>
+        <div className="tile car">
+          <div className="label">Auto</div>
+          <div className="big" data-testid="car-dist">{next.car.arrivedAt ? "vor Ort" : next.car.remainingM != null ? km(next.car.remainingM) : "–"}</div>
+          <div className="small">{next.car.arrivedAt ? `seit ${formatClock(next.car.arrivedAt)}` : <>an <b className="num">{a.carEta ? formatEta(a.carEta, now) : "unbekannt"}</b></>}</div>
+          {leg && !leg.ok && <div className="badge crit">Routing ausgefallen</div>}
+        </div>
+      </div>
+
       {next.skipSuggestion && (
-        <div className="alert critical" style={{ marginTop: 8 }}>
+        <div className="alert critical">
           <span>
             {next.skipSuggestion.reason}{" "}
             {alt ? (
@@ -143,34 +131,34 @@ export function NextStopPanel({ snap, now, reload }: { snap: Snapshot; now: numb
           </span>
         </div>
       )}
-      <div className="row wrap" style={{ marginTop: 10 }}>
-        {links && (
-          <>
-            <a className="btn car solid" href={links.google} target="_blank" rel="noreferrer" data-testid="nav-google">
-              Navi: Google Maps
-            </a>
-            <a className="btn car" href={links.apple} target="_blank" rel="noreferrer">
-              Apple Karten
-            </a>
-            <a className="btn car" href={links.waze} target="_blank" rel="noreferrer">
-              Waze
-            </a>
-          </>
-        )}
-      </div>
+
+      {links && (
+        <div className="navrow">
+          <a className="btn car solid" href={links.google} target="_blank" rel="noreferrer" data-testid="nav-google">
+            Navigation starten
+          </a>
+          <a className="btn car" href={links.apple} target="_blank" rel="noreferrer">
+            Apple
+          </a>
+          <a className="btn car" href={links.waze} target="_blank" rel="noreferrer">
+            Waze
+          </a>
+        </div>
+      )}
+
       {perms.has("stops.operate") && (
-        <div className="row wrap" style={{ marginTop: 8 }}>
-          <button className="btn sm" disabled={busy || !!stop.crewArrivedAt} onClick={() => act(() => api(`/api/p/${snap.project.id}/stops/${stop.id}/event`, { body: { ev: "crew_arrived" } }))}>
-            Crew am Parkplatz
+        <div className="actions">
+          <button className="btn" disabled={busy || !!stop.crewArrivedAt} onClick={() => act(() => api(`/api/p/${snap.project.id}/stops/${stop.id}/event`, { body: { ev: "crew_arrived" } }))}>
+            {stop.crewArrivedAt ? "✓ Crew da" : "Crew am Parkplatz"}
           </button>
-          <button className="btn sm" disabled={busy || !!stop.riderArrivedAt} onClick={() => act(() => api(`/api/p/${snap.project.id}/stops/${stop.id}/event`, { body: { ev: "rider_arrived" } }))}>
-            Fahrer angekommen
+          <button className="btn" disabled={busy || !!stop.riderArrivedAt} onClick={() => act(() => api(`/api/p/${snap.project.id}/stops/${stop.id}/event`, { body: { ev: "rider_arrived" } }))}>
+            {stop.riderArrivedAt ? "✓ Fahrer da" : "Fahrer angekommen"}
           </button>
-          <button className="btn sm primary" disabled={busy || stop.status !== "confirmed"} data-testid="complete-stop" onClick={() => act(() => api(`/api/p/${snap.project.id}/stops/${stop.id}/status`, { body: { to: "done" } }))}>
+          <button className="btn primary" disabled={busy || stop.status !== "confirmed"} data-testid="complete-stop" onClick={() => act(() => api(`/api/p/${snap.project.id}/stops/${stop.id}/status`, { body: { to: "done" } }))}>
             Stopp abschliessen
           </button>
           <button
-            className="btn sm danger"
+            className="btn danger"
             disabled={busy}
             data-testid="skip-stop"
             onClick={() => {
@@ -185,10 +173,17 @@ export function NextStopPanel({ snap, now, reload }: { snap: Snapshot; now: numb
           </button>
         </div>
       )}
-      {perms.has("eta.override") && <EtaOverride snap={snap} stop={stop} reload={reload} />}
-      <details style={{ marginTop: 8 }}>
-        <summary className="small muted">Annahmen der ETA</summary>
-        <ul className="small muted" style={{ paddingLeft: 16, margin: "4px 0" }}>
+
+      <details className="more">
+        <summary>Details, ETA manuell, Annahmen</summary>
+        <div className="small muted col" style={{ gap: 2, marginTop: 6 }}>
+          <div>Parkplatz: {PRECISION_LABEL[stop.parkingPrecision]}</div>
+          <div>Fahrer-Distanz entlang der GPX{next.riderAirM != null ? ` · Luftlinie ${km(next.riderAirM)}` : ""}</div>
+          {leg?.ok && <div>Auto: {leg.isDemo ? "DEMO-Routing (synthetisch)" : leg.provider} · {leg.trafficAware ? "mit Verkehrslage" : "ohne Verkehrslage"}{next.car.airM != null && !next.car.arrivedAt ? ` · Luftlinie ${km(next.car.airM)}` : ""}</div>}
+          <div>Puffer = früheste Fahrer-Ankunft − (Auto-Ankunft + {snap.project.settings.prepMin} min Parkieren/Vorbereiten)</div>
+        </div>
+        {perms.has("eta.override") && <EtaOverride snap={snap} stop={stop} reload={reload} />}
+        <ul className="small muted" style={{ paddingLeft: 16, margin: "6px 0 0" }}>
           {snap.race.assumptions.map((x) => (
             <li key={x}>{x}</li>
           ))}

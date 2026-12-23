@@ -28,6 +28,7 @@ async function step(name, fn) {
     console.log(`  ✓ ${name} (${Date.now() - t} ms)`);
   } catch (e) {
     failed = true;
+    try { const pg = (await browser.contexts()[0]?.pages())?.[0]; await pg?.screenshot({ path: `${OUT}/FAIL-${name.slice(0, 2).trim()}.png` }); } catch {}
     results.push({ name, ok: false, error: String(e?.message ?? e).split("\n")[0] });
     console.log(`  ✗ ${name}\n      ${String(e?.message ?? e).split("\n").slice(0, 3).join("\n      ")}`);
   }
@@ -87,7 +88,7 @@ await step("2. Fahrer-GPX importieren (neue Version, Statistik & Höhenprofil)",
 });
 
 await step("3. Parkplatz-Pin und Fahrer-Treffpunkt getrennt setzen (S04) und bestätigen", async () => {
-  await page.click("text=Stopps");
+  await page.click(".tabs button:text-is(\"Stopps\")");
   await page.click("text=S04 Andermatt");
   await page.waitForSelector('[data-testid="stop-editor"]');
   const before = (await state(page, pid)).stops.find((s) => s.code === "S04");
@@ -118,7 +119,7 @@ await step("4. Tracker verbinden/simulieren: Fahrer und Auto LIVE", async () => 
 });
 
 await step("5. Beide Marker und beide Routen auf EINER Karte", async () => {
-  await page.click("text=Beide sehen");
+  await page.click(".map-ctrl .seg button >> nth=0");
   await page.waitForSelector('[data-testid="marker-rider"]');
   await page.waitForSelector('[data-testid="marker-vehicle"]');
   await page.waitForTimeout(1500);

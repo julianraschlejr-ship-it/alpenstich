@@ -74,7 +74,10 @@ export default function CommandCenter({ params }: { params: Promise<{ pid: strin
                       <Warnings items={snap.warnings} />
                       <NextStopPanel snap={snap} now={now} reload={state.reload} />
                       <RaceSummary snap={snap} now={now} />
-                      <RaceCard />
+                      <details className="more">
+                        <summary>Race Card · Funk-Codes anzeigen</summary>
+                        <RaceCard />
+                      </details>
                     </>
                   )}
                   {tab === "nachrichten" && <MessagesPanel snap={snap} now={now} reload={state.reload} />}

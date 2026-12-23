@@ -9,7 +9,7 @@ import { formatAge, formatClock, km } from "@/lib/core/time";
 import { PRECISION_LABEL, STOP_STATUS_LABEL } from "@/lib/core/stops";
 
 export type FollowMode = "beide" | "fahrer" | "auto" | "stopp" | "strecke";
-export const FOLLOW_LABEL: Record<FollowMode, string> = { beide: "Beide sehen", fahrer: "Fahrer folgen", auto: "Auto folgen", stopp: "Nächster Stopp", strecke: "Gesamte Strecke" };
+export const FOLLOW_LABEL: Record<FollowMode, string> = { beide: "Beide", fahrer: "Fahrer", auto: "Auto", stopp: "Stopp", strecke: "Strecke" };
 
 interface MapConfig {
   light: string | StyleSpecification | null;
@@ -229,7 +229,7 @@ export default function RaceMap({ snap, now, mode, onModeChange, showDeviceCards
         </div>
       )}
       {basemap === "blank" && (
-        <div className="basemap-note">Basiskarte nicht verfügbar (offline oder kein Kartenanbieter). Routen, Pins und Positionen werden trotzdem angezeigt.</div>
+        <div className="basemap-note">Keine Hintergrundkarte (offline) – Route und Positionen sind trotzdem sichtbar.</div>
       )}
       {basemap === "ok" && attribution && null}
     </div>
