@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { NativeBoot } from "@/components/NativeBoot";
+import { Toaster } from "@/components/Toaster";
 
 export const metadata: Metadata = {
   title: "Alpenstich · Race Control",
@@ -24,6 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <NativeBoot />
+        <Toaster />
         {children}
       </body>
     </html>

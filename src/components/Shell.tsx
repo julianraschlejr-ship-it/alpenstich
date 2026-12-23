@@ -31,6 +31,17 @@ export function useOutbox(): OutboxItem[] {
   return items;
 }
 
+/** Bergmarke (dieselbe wie das App-Symbol). */
+export function Logo({ className = "logo" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 512 512" aria-hidden>
+      <rect width="512" height="512" rx="110" fill="#0b0f14" />
+      <path d="M96 360 L206 186 L258 262 L320 150 L420 360 Z" fill="none" stroke="#ff5c8a" strokeWidth="32" strokeLinejoin="round" />
+      <path d="M96 404 H420" stroke="#4dabf7" strokeWidth="24" strokeDasharray="42 22" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 type NavItem = { href: string; label: string; short: string; icon: ReactNode; show: boolean };
 const I = (d: string) => (
   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -93,9 +104,12 @@ export function TopBar({ snap, now, state, children }: { snap: Snapshot | null; 
         </div>
       )}
       <header className="topbar">
-        <div className="brand">
-          ALPENSTICH<small>RACE CONTROL</small>
-        </div>
+        <Link href={`/p/${pid}`} className="brand" style={{ textDecoration: "none" }}>
+          <Logo />
+          <span className="wm">
+            ALPENSTICH<small>RACE CONTROL</small>
+          </span>
+        </Link>
         <nav className="topnav">
           {navItems(snap).map((n) => (
             <Link key={n.href} href={n.href} className={path === n.href ? "on" : ""}>

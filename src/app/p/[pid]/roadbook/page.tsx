@@ -21,6 +21,10 @@ export default function RoadbookPage({ params }: { params: Promise<{ pid: string
   const { snap } = state;
   const now = useNow(snap, state.fetchedAt);
   const [tab, setTab] = useState<Tab>("stopps");
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get("tab");
+    if (t && ["route", "stopps", "verpflegung", "einstellungen"].includes(t)) setTab(t as Tab);
+  }, []);
   const [sel, setSel] = useState<string | null>(null);
   const [pick, setPick] = useState<"rider" | "parking" | null>(null);
   const [picked, setPicked] = useState<{ kind: "rider" | "parking"; lat: number; lon: number } | null>(null);

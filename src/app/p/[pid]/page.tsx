@@ -6,6 +6,7 @@ import { Gate, TopBar, Warnings } from "@/components/Shell";
 import { NextStopPanel, RaceSummary, MessagesPanel, FuelPanel, Timeline, RoadbookTable, RaceCard } from "@/components/Panels";
 import { EmergencyPanel } from "@/components/Emergency";
 import { DemoPanel } from "@/components/DemoPanel";
+import { Readiness } from "@/components/Readiness";
 import type { FollowMode } from "@/components/RaceMap";
 
 const RaceMap = dynamic(() => import("@/components/RaceMap"), { ssr: false, loading: () => <div className="map muted" style={{ display: "grid", placeItems: "center" }}>Karte lädt …</div> });
@@ -28,6 +29,7 @@ export default function CommandCenter({ params }: { params: Promise<{ pid: strin
     window.addEventListener("resize", f);
     return () => window.removeEventListener("resize", f);
   }, []);
+  const perms = snap?.me.permissions.includes("route.manage") ?? false;
   const unread = snap?.messages.filter((m) => m.senderUserId !== snap.me.id && !m.acks.length).length ?? 0;
   return (
     <Gate state={state}>
@@ -71,6 +73,7 @@ export default function CommandCenter({ params }: { params: Promise<{ pid: strin
                 <div className="body">
                   {tab === "einsatz" && (
                     <>
+                      {perms && <Readiness snap={snap} now={now} />}
                       <Warnings items={snap.warnings} />
                       <NextStopPanel snap={snap} now={now} reload={state.reload} />
                       <RaceSummary snap={snap} now={now} />

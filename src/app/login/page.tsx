@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { Logo } from "@/components/Shell";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/client/api";
@@ -27,12 +28,13 @@ export default function Login() {
     }
   };
   return (
+    <div className="auth-bg">
     <div className="login">
-      <div>
-        <div className="brand" style={{ fontSize: 18 }}>
-          ALPENSTICH<small>RACE CONTROL</small>
-        </div>
-        <p className="muted small">Private, selbst organisierte Radfahrt Martina → Genf. Zugang nur für eingeladene Personen.</p>
+      <div className="auth-hero">
+        <Logo />
+        <h1>ALPENSTICH</h1>
+        <div className="route-line">Martina → Genève · Race Control</div>
+        <p>Fahrer, Begleitauto und Stopps live auf einer Karte. Zugang nur für eingeladene Personen.</p>
       </div>
       <form
         className="card col"
@@ -95,6 +97,7 @@ export default function Login() {
           </div>
         </div>
       )}
+    </div>
     </div>
   );
 }

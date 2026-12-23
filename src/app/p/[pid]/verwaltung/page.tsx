@@ -1,6 +1,7 @@
 "use client";
 import { use, useEffect, useState } from "react";
 import { useSnapshot, useNow } from "@/lib/client/useSnapshot";
+import { Readiness } from "@/components/Readiness";
 import { Gate, TopBar } from "@/components/Shell";
 import { api } from "@/lib/client/api";
 import type { Snapshot } from "@/lib/core/snapshot";
@@ -33,6 +34,7 @@ export default function AdminPage({ params }: { params: Promise<{ pid: string }>
           <TopBar snap={snap} now={now} state={state} />
           <div className="page">
             <h1>Verwaltung · {snap.project.name}</h1>
+            <Readiness snap={snap} now={now} always />
             <div className="split">
               <div className="col">
                 <Devices snap={snap} />
@@ -73,7 +75,8 @@ function Devices({ snap }: { snap: Snapshot }) {
     <div className="card col" data-testid="devices">
       <h3>Tracking-Geräte</h3>
       <div className="alert info small">
-        Für die 20-h-Fahrt: <b>OwnTracks</b> (iOS/Android, HTTP-Modus) oder <b>Traccar Client</b> auf Fahrer- und Crew-Handy. Browser-Freigabe nur für kurze Tests – nur bei aktiver App zuverlässig.
+        Am einfachsten: <b>Alpenstich-App</b> auf dem Handy öffnen → Fahrer bzw. Fahrzeug → „Standort senden einschalten“ – das Gerät erscheint dann hier von selbst.
+        Alternativ <b>OwnTracks</b> oder <b>Traccar Client</b> mit einem Zugang von hier. Browser-Freigabe nur für kurze Tests.
       </div>
       <table className="tbl">
         <tbody>

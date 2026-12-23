@@ -7,6 +7,7 @@ import { MESSAGE_TEMPLATES, DELIVERY_LABEL, type MessageCode } from "@/lib/core/
 import { PRECISION_LABEL, STOP_KIND_LABEL, STOP_STATUS_LABEL } from "@/lib/core/stops";
 import { MATCH_STATE_LABEL } from "@/lib/core/progress";
 import { navLinks } from "@/lib/core/nav";
+import { toast } from "@/lib/client/toast";
 import { liveStatus } from "@/lib/core/tracking";
 import { api, uuid } from "@/lib/client/api";
 import { enqueue } from "@/lib/client/outbox";
@@ -36,6 +37,7 @@ export function EtaText({ eta, now, manual }: { eta: Eta | null | undefined; now
 export function sendMessage(snap: Snapshot, code: MessageCode, body: string | null, stopId: string | null) {
   const id = uuid();
   enqueue({ id, projectId: snap.project.id, url: `/api/p/${snap.project.id}/messages`, method: "POST", body: { id, code, body, stopId, createdAt: Date.now() }, label: `Nachricht ${MESSAGE_TEMPLATES[code].radio}`, createdAt: Date.now() });
+  toast(code === "SOS" ? "SOS gesendet – zusätzlich Funk/Telefon!" : `Gesendet: ${MESSAGE_TEMPLATES[code].radio.replace(" Sx", "")}`, code === "SOS" ? "crit" : "ok");
   return id;
 }
 
@@ -49,12 +51,13 @@ export function NextStopPanel({ snap, now, reload }: { snap: Snapshot; now: numb
   const stop = stopById(snap, next?.stopId);
   const perms = new Set(snap.me.permissions);
   const [busy, setBusy] = useState(false);
-  const act = async (fn: () => Promise<unknown>) => {
+  const act = async (fn: () => Promise<unknown>, done = "Gespeichert") => {
     setBusy(true);
     try {
       await fn();
+      toast(done);
     } catch (e) {
-      alert(e instanceof Error ? e.message : String(e));
+      toast(e instanceof Error ? e.message : String(e), "crit");
     } finally {
       setBusy(false);
       reload();
@@ -86,7 +89,7 @@ export function NextStopPanel({ snap, now, reload }: { snap: Snapshot; now: numb
         {stop.code} {stop.name}
       </div>
       <div className="muted small">
-        km {km(stop.m)} · max. {stop.maxStopMin} min Stopp
+        bei {km(stop.m)} · max. {stop.maxStopMin} min Stopp
       </div>
 
       <div className={`buffer ${a.status} compact`} data-testid="crew-buffer">
@@ -148,13 +151,13 @@ export function NextStopPanel({ snap, now, reload }: { snap: Snapshot; now: numb
 
       {perms.has("stops.operate") && (
         <div className="actions">
-          <button className="btn" disabled={busy || !!stop.crewArrivedAt} onClick={() => act(() => api(`/api/p/${snap.project.id}/stops/${stop.id}/event`, { body: { ev: "crew_arrived" } }))}>
+          <button className="btn" disabled={busy || !!stop.crewArrivedAt} onClick={() => act(() => api(`/api/p/${snap.project.id}/stops/${stop.id}/event`, { body: { ev: "crew_arrived" } }), "Crew am Parkplatz gemeldet")}>
             {stop.crewArrivedAt ? "✓ Crew da" : "Crew am Parkplatz"}
           </button>
-          <button className="btn" disabled={busy || !!stop.riderArrivedAt} onClick={() => act(() => api(`/api/p/${snap.project.id}/stops/${stop.id}/event`, { body: { ev: "rider_arrived" } }))}>
+          <button className="btn" disabled={busy || !!stop.riderArrivedAt} onClick={() => act(() => api(`/api/p/${snap.project.id}/stops/${stop.id}/event`, { body: { ev: "rider_arrived" } }), "Fahrer angekommen")}>
             {stop.riderArrivedAt ? "✓ Fahrer da" : "Fahrer angekommen"}
           </button>
-          <button className="btn primary" disabled={busy || stop.status !== "confirmed"} data-testid="complete-stop" onClick={() => act(() => api(`/api/p/${snap.project.id}/stops/${stop.id}/status`, { body: { to: "done" } }))}>
+          <button className="btn primary" disabled={busy || stop.status !== "confirmed"} data-testid="complete-stop" onClick={() => act(() => api(`/api/p/${snap.project.id}/stops/${stop.id}/status`, { body: { to: "done" } }), `${stop.code} abgeschlossen – nächster Stopp aktiv`)}>
             Stopp abschliessen
           </button>
           <button
@@ -166,7 +169,7 @@ export function NextStopPanel({ snap, now, reload }: { snap: Snapshot; now: numb
               void act(async () => {
                 await api(`/api/p/${snap.project.id}/stops/${stop.id}/status`, { body: { to: "skipped" } });
                 if (alt && !alt.active) await api(`/api/p/${snap.project.id}/stops/${alt.id}`, { method: "PATCH", body: { version: alt.version, patch: { active: true } } });
-              });
+              }, `${stop.code} ausgelassen – alles neu berechnet`);
             }}
           >
             Stopp auslassen
@@ -331,6 +334,7 @@ export function MessagesPanel({ snap, now, reload, compact }: { snap: Snapshot; 
           onClick={async () => {
             if (!confirm(`Alle ${snap.messages.length} Nachrichten für alle Crew-Mitglieder endgültig löschen?`)) return;
             await api(`/api/p/${snap.project.id}/messages`, { method: "DELETE", body: {} });
+            toast("Alle Nachrichten gelöscht");
             reload();
           }}
         >
