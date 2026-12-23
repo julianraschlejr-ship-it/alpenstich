@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { use, useState } from "react";
 import { useSnapshot, useNow } from "@/lib/client/useSnapshot";
-import { Gate, Warnings, useTheme } from "@/components/Shell";
+import { BottomNav, Gate, Warnings, useTheme } from "@/components/Shell";
 import { stopById, EtaText } from "@/components/Panels";
 import { BrowserTracking } from "@/components/BrowserTracking";
 import { navLinks } from "@/lib/core/nav";
@@ -34,6 +34,7 @@ export default function VehicleView({ params }: { params: Promise<{ pid: string 
   const durS = next?.car.arrivedAt ? 0 : a?.carEta ? (a.carEta - now) / 1000 : null;
   return (
     <div className="vehicle-view" data-testid="vehicle-view">
+      <BottomNav snap={snap} />
       {snap.project.isDemo && <div className="demo-banner" style={{ borderRadius: 6 }}>DEMO · FIKTIVE PARKPLÄTZE UND STRECKEN</div>}
       {(!state.online || state.fromCache) && <div className="offline-banner">OFFLINE – Stand {state.fetchedAt ? formatClock(state.fetchedAt) : "?"} · Navi-Links funktionieren weiter</div>}
       <div className="spread small muted">
@@ -42,7 +43,7 @@ export default function VehicleView({ params }: { params: Promise<{ pid: string 
         </span>
         <span className="row">
           <button className="btn sm ghost" onClick={toggle}>{theme === "dark" ? "☀" : "☾"}</button>
-          {snap.me.permissions.includes("route.manage") && <Link href={`/p/${pid}`}>Command Center</Link>}
+          {snap.me.permissions.includes("route.manage") && <Link className="desk-only" href={`/p/${pid}`}>Command Center</Link>}
         </span>
       </div>
       {stop ? (

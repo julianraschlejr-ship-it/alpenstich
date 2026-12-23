@@ -1,7 +1,7 @@
 "use client";
 import { use, useState } from "react";
 import { useSnapshot, useNow } from "@/lib/client/useSnapshot";
-import { Gate, useOutbox, useTheme } from "@/components/Shell";
+import { BottomNav, Gate, useOutbox, useTheme } from "@/components/Shell";
 import { sendMessage, stopById, EtaText } from "@/components/Panels";
 import { BrowserTracking } from "@/components/BrowserTracking";
 import type { MessageCode } from "@/lib/core/messages";
@@ -52,13 +52,14 @@ export default function RiderView({ params }: { params: Promise<{ pid: string }>
   const fuel = snap.fuel?.current;
   return (
     <div className="rider-view" data-testid="rider-view">
+      <BottomNav snap={snap} />
       {snap.project.isDemo && <div className="demo-banner" style={{ borderRadius: 6 }}>DEMO · FIKTIVE DATEN</div>}
       {(!state.online || state.fromCache) && <div className="offline-banner">OFFLINE – Stand {state.fetchedAt ? formatClock(state.fetchedAt) : "?"}</div>}
       <div className="spread small muted">
         <span>{formatClock(now)} · {snap.me.displayName}</span>
         <span className="row">
           <button className="btn sm ghost" onClick={toggle}>{theme === "dark" ? "☀" : "☾"}</button>
-          {snap.me.role !== "rider" && <Link href={`/p/${pid}`}>Crew-Ansicht</Link>}
+          {snap.me.role !== "rider" && <Link className="desk-only" href={`/p/${pid}`}>Crew-Ansicht</Link>}
         </span>
       </div>
       <div className="hero">

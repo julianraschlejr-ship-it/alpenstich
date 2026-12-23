@@ -34,7 +34,7 @@ export default function RoadbookPage({ params }: { params: Promise<{ pid: string
               <DemoPanel snap={snap} reload={state.reload} />
             </TopBar>
           </div>
-          <div className="ccc" style={{ gridTemplateColumns: "minmax(0,1fr) minmax(420px, 46%)" }}>
+          <div className="ccc rb">
             <RaceMap
               snap={snap}
               now={now}
@@ -49,7 +49,7 @@ export default function RoadbookPage({ params }: { params: Promise<{ pid: string
                 setPick(null);
               }}
             />
-            <div className="scroll" style={{ borderLeft: "1px solid var(--border)", background: "var(--surface-2)" }}>
+            <div className="scroll rb-side">
               <div className="panel" style={{ width: "100%", border: 0, overflow: "visible" }}>
                 <div className="tabs">
                   {(

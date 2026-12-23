@@ -25,11 +25,11 @@ export function DemoPanel({ snap, reload }: { snap: Snapshot; reload: () => void
   const c = snap.clock;
   return (
     <div style={{ position: "relative" }}>
-      <button className="btn sm" style={{ borderColor: "var(--demo)", color: "var(--demo)" }} onClick={() => setOpen((v) => !v)} data-testid="demo-toggle">
+      <button className="btn sm" style={{ borderColor: "var(--demo)", color: "var(--demo)", width: "100%" }} onClick={() => setOpen((v) => !v)} data-testid="demo-toggle">
         Demo-Steuerung
       </button>
       {open && (
-        <div className="card col" style={{ position: "absolute", right: 0, top: 34, width: 340, zIndex: 60, boxShadow: "var(--shadow)" }} data-testid="demo-panel">
+        <div className="card col demo-pop" data-testid="demo-panel">
           <div className="spread">
             <b>Simulation</b>
             <span className="badge demo">DEMO</span>

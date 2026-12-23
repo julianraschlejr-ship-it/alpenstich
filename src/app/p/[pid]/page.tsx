@@ -32,7 +32,7 @@ export default function CommandCenter({ params }: { params: Promise<{ pid: strin
   return (
     <Gate state={state}>
       {snap && (
-        <div className="app">
+        <div className="app app-ccc">
           <div>
             <TopBar snap={snap} now={now} state={state}>
               <DemoPanel snap={snap} reload={state.reload} />
@@ -50,7 +50,7 @@ export default function CommandCenter({ params }: { params: Promise<{ pid: strin
             )}
             <aside className={`panel ${collapsed ? "collapsed" : ""}`} data-testid="ops-panel">
               <div className="tabs">
-                <button onClick={() => setCollapsed((v) => !v)} title="Panel ein-/ausklappen" style={{ flex: "0 0 40px" }}>
+                <button className="collapse-btn" onClick={() => setCollapsed((v) => !v)} title="Panel ein-/ausklappen" style={{ flex: "0 0 40px" }}>
                   {collapsed ? "◀" : "▶"}
                 </button>
                 {!collapsed &&
