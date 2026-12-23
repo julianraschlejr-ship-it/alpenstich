@@ -7,10 +7,37 @@ export const dynamic = "force-dynamic";
  * direkt geladen; ein Kartenschlüssel ist daher technisch sichtbar und muss beim Anbieter
  * auf die eigene Domain beschränkt werden. Routing-Schlüssel bleiben serverseitig.
  */
+/**
+ * swisstopo Landeskarte als Rasterkacheln direkt vom offiziellen WMTS (geo.admin.ch, frei nutzbar,
+ * CORS offen). Zuverlässiger als der Vektor-Stil und deckt die Strecke bis Genf ab.
+ */
+const swissRaster = (layer: string) => ({
+  version: 8,
+  sources: {
+    swiss: {
+      type: "raster",
+      tiles: [`https://wmts.geo.admin.ch/1.0.0/${layer}/default/current/3857/{z}/{x}/{y}.jpeg`],
+      tileSize: 256,
+      minzoom: 0,
+      maxzoom: 18,
+      attribution: '<a href="https://www.swisstopo.admin.ch/" target="_blank" rel="noreferrer">© swisstopo</a>',
+    },
+  },
+  layers: [
+    { id: "bg", type: "background", paint: { "background-color": "#e9ecef" } },
+    { id: "swiss", type: "raster", source: "swiss" },
+  ],
+});
+
 export function GET() {
   const provider = process.env.MAP_PROVIDER ?? "swisstopo";
-  const styles: Record<string, { light: string | null; dark: string | null; attribution: string }> = {
+  const styles: Record<string, { light: string | object | null; dark: string | object | null; attribution: string }> = {
     swisstopo: {
+      light: swissRaster("ch.swisstopo.pixelkarte-farbe"),
+      dark: swissRaster("ch.swisstopo.pixelkarte-grau"),
+      attribution: "© swisstopo",
+    },
+    "swisstopo-vektor": {
       light: "https://vectortiles.geo.admin.ch/styles/ch.swisstopo.lightbasemap.vt/style.json",
       dark: null,
       attribution: "© swisstopo",

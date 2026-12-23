@@ -135,7 +135,7 @@ export function NextStopPanel({ snap, now, reload }: { snap: Snapshot; now: numb
       {links && (
         <div className="navrow">
           <a className="btn car solid" href={links.google} target="_blank" rel="noreferrer" data-testid="nav-google">
-            Navigation starten
+            Navi starten
           </a>
           <a className="btn car" href={links.apple} target="_blank" rel="noreferrer">
             Apple

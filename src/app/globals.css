@@ -166,6 +166,7 @@ hr.sep { border: 0; border-top: 1px solid var(--border); margin: 10px 0; }
 .devcard.stale { opacity: 0.88; border-style: dashed; border-left-style: solid; }
 .devcard .t { font-weight: 700; font-size: 13px; }
 .follow-note { background: var(--warn-soft); color: var(--warn); border: 1px solid var(--warn); border-radius: 8px; padding: 4px 8px; font-size: 12px; font-weight: 600; }
+.noroute-note { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); z-index: 6; background: var(--surface); border: 2px solid var(--warn); border-radius: 12px; padding: 12px 14px; max-width: min(360px, 86%); text-align: center; font-size: 14px; box-shadow: var(--shadow); }
 .basemap-note { position: absolute; top: 52px; left: 10px; z-index: 4; font-size: 11px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 3px 7px; color: var(--muted); max-width: 320px; }
 
 /* Marker */

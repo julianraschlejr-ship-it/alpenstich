@@ -108,8 +108,11 @@ export default function RaceMap({ snap, now, mode, onModeChange, showDeviceCards
         if (!map1.isStyleLoaded()) fallback();
       }, 6000);
       map1.on("error", (e) => {
-        const msg = String((e as unknown as { error?: { message?: string } }).error?.message ?? "");
-        if (!map1.isStyleLoaded() || /style|Failed to fetch|NetworkError/i.test(msg)) fallback();
+        // Einzelne Kacheln dürfen fehlschlagen (Funkloch, Rand der Karte) – dann NICHT die ganze Karte abschalten.
+        const ev = e as unknown as { tile?: unknown; sourceId?: string; error?: { message?: string } };
+        if (ev.tile || ev.sourceId) return;
+        const msg = String(ev.error?.message ?? "");
+        if (!map1.isStyleLoaded() && /style|Failed to fetch|NetworkError|404|403/i.test(msg)) fallback();
       });
       map1.on("style.load", () => {
         clearTimeout(timer);
@@ -226,6 +229,11 @@ export default function RaceMap({ snap, now, mode, onModeChange, showDeviceCards
             Auto → nächster Parkplatz
           </span>
           <span className="muted small">● Treffpunkt Fahrer · ▣ P = Parkplatz-Einfahrt · ◌ = nur Schätzung</span>
+        </div>
+      )}
+      {!snap.route && (
+        <div className="noroute-note" data-testid="no-route">
+          <b>Noch keine Route geladen.</b> Admin: Roadbook → Fahrer-GPX → GPX-Datei importieren.
         </div>
       )}
       {basemap === "blank" && (
