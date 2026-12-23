@@ -201,7 +201,8 @@ hr.sep { border: 0; border-top: 1px solid var(--border); margin: 10px 0; }
 .maplibregl-popup-tip { border-top-color: var(--surface) !important; border-bottom-color: var(--surface) !important; }
 
 /* ---------- Zeitachse ---------- */
-.timeline { background: var(--surface); border-top: 1px solid var(--border); padding: 6px 10px 8px; overflow-x: auto; }
+.timeline { background: var(--surface); border-top: 1px solid var(--border); padding: 6px 10px 8px; }
+.tl-scroll { overflow-x: auto; }
 .tl-track { position: relative; height: 62px; min-width: 900px; }
 .tl-line { position: absolute; left: 0; right: 0; top: 22px; height: 4px; background: var(--border); border-radius: 2px; }
 .tl-progress { position: absolute; left: 0; top: 22px; height: 4px; background: var(--rider); border-radius: 2px; }
@@ -212,6 +213,12 @@ hr.sep { border: 0; border-top: 1px solid var(--border); margin: 10px 0; }
 .tl-stop.skipped { opacity: 0.45; text-decoration: line-through; }
 .tl-stop.done .pip { background: var(--muted); border-color: var(--muted); }
 .tl-stop.fallback .pip { width: 9px; height: 9px; border-width: 2px; margin-top: 13px; }
+.tl-etas { display: flex; gap: 8px; padding-top: 6px; }
+.tl-eta { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 1px; text-align: left; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 7px 10px; cursor: pointer; color: var(--text); font: inherit; }
+.tl-eta > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tl-eta .big { font-size: 18px; font-weight: 750; }
+.tl-eta.first { border-color: var(--rider); background: var(--rider-soft); }
+@media (max-width: 640px) { .tl-eta:not(.first) { display: none; } .tl-eta .big { font-size: 22px; } }
 .tl-rider { position: absolute; top: 14px; transform: translateX(-50%); width: 20px; height: 20px; border-radius: 50%; background: var(--rider); border: 3px solid var(--surface); box-shadow: var(--shadow); }
 
 /* ---------- Tabellen ---------- */
