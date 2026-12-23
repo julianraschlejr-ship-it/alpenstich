@@ -385,7 +385,7 @@ export async function confirmHandover(db: Db, projectId: string, handoverId: str
 }
 
 /* =============================== Geräte / Zugänge =============================== */
-export async function createDevice(db: Db, projectId: string, p: { role: "rider" | "vehicle"; label: string; personName?: string | null; source: "owntracks" | "traccar" | "browser"; userId?: string | null }, actor: Actor) {
+export async function createDevice(db: Db, projectId: string, p: { role: "rider" | "vehicle"; label: string; personName?: string | null; source: "owntracks" | "traccar" | "browser" | "app"; userId?: string | null }, actor: Actor) {
   const token = randomToken(24);
   const ingestUsername = `${p.role === "rider" ? "fahrer" : "auto"}-${crypto.randomBytes(3).toString("hex")}`;
   const row = await db.one<{ id: string }>(
@@ -394,6 +394,25 @@ export async function createDevice(db: Db, projectId: string, p: { role: "rider"
   );
   await audit(db, { projectId, actorUserId: actor.id, actorLabel: actor.label, action: "device_create", entity: "device", entityId: row!.id, details: { role: p.role, label: p.label, source: p.source } });
   return { id: row!.id, token, ingestUsername };
+}
+
+/**
+ * Native App (Android/iOS): Das angemeldete Crew-Mitglied registriert sein Handy selbst als Tracker.
+ * Pro Person und Rolle gibt es genau ein App-Gerät; erneutes Registrieren erneuert das Token
+ * (das alte wird ungültig). Das Token wird nur einmal an die App übergeben und nur gehasht gespeichert.
+ */
+export async function registerAppDevice(db: Db, projectId: string, user: { id: string; label: string }, role: "rider" | "vehicle", platform: string, actor: Actor) {
+  const existing = await db.one<{ id: string }>(
+    `select id from devices where project_id=$1 and user_id=$2 and role=$3 and source='app' order by created_at desc limit 1`,
+    [projectId, user.id, role],
+  );
+  const label = `App ${role === "rider" ? "Fahrer" : "Auto"} (${platform})`;
+  if (existing) {
+    await db.query(`update devices set label=$2, tracking_enabled=true where id=$1`, [existing.id, label]);
+    const r = await rotateDeviceToken(db, projectId, existing.id, actor);
+    return { id: existing.id, ...r };
+  }
+  return createDevice(db, projectId, { role, label, personName: user.label, source: "app", userId: user.id }, actor);
 }
 
 export async function rotateDeviceToken(db: Db, projectId: string, deviceId: string, actor: Actor) {

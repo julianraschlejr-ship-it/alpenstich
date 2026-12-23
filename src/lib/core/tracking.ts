@@ -1,7 +1,7 @@
 import { haversineM, isValidLatLon } from "./geo";
 
 export type DeviceRole = "rider" | "vehicle";
-export type TrackingSource = "owntracks" | "traccar" | "browser" | "simulation";
+export type TrackingSource = "owntracks" | "traccar" | "browser" | "simulation" | "app";
 export type LiveStatus = "LIVE" | "VERZÖGERT" | "OFFLINE" | "UNBEKANNT";
 
 export interface Thresholds {

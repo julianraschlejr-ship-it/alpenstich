@@ -245,7 +245,7 @@ export interface Device {
   label: string;
   personName: string | null;
   userId: string | null;
-  source: "owntracks" | "traccar" | "browser" | "simulation";
+  source: "owntracks" | "traccar" | "browser" | "simulation" | "app";
   ingestUsername: string | null;
   tokenHint: string | null;
   trackingEnabled: boolean;

@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import type { Snapshot } from "@/lib/core/snapshot";
 import { api } from "@/lib/client/api";
 import { formatAge, formatClock } from "@/lib/core/time";
+import { isNative } from "@/lib/client/native";
+import { NativeTracking } from "./NativeTracking";
 
 interface Dev {
   id: string;
@@ -19,6 +21,13 @@ interface Dev {
  * Für die 20-h-Fahrt: OwnTracks/Traccar auf dem Handy verwenden.
  */
 export function BrowserTracking({ snap, role }: { snap: Snapshot; role: "rider" | "vehicle" }) {
+  const [native, setNative] = useState(false);
+  useEffect(() => setNative(isNative()), []);
+  if (native) return <NativeTracking snap={snap} role={role} />;
+  return <WebTracking snap={snap} role={role} />;
+}
+
+function WebTracking({ snap, role }: { snap: Snapshot; role: "rider" | "vehicle" }) {
   const [devs, setDevs] = useState<Dev[]>([]);
   const [on, setOn] = useState(false);
   const [last, setLast] = useState<{ at: number; ok: boolean; msg: string } | null>(null);

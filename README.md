@@ -64,7 +64,7 @@ Crew verspätet, nächsten Stopp auslassen, **Demo zurücksetzen**.
 - **Server berechnet das Lagebild** (`buildSnapshot`): Fortschritt, ETAs, Puffer, Verpflegung,
   Warnungen. Der Browser rendert und interpoliert nur das Alter der Positionen.
 - **Echtzeit:** Server-Sent Events als Auslöser + Abfrage-Fallback alle 10 s.
-- **Tracking-Eingang:** OwnTracks (HTTP-Modus, Basic Auth) und Traccar Client (OsmAnd-Protokoll);
+- **Tracking-Eingang:** eigene App für Android/iPhone (siehe docs/APPS.md), OwnTracks (HTTP-Modus, Basic Auth) und Traccar Client (OsmAnd-Protokoll);
   Browser-Freigabe nur als Notlösung. Geräte-Token getrennt pro Gerät, nur als SHA-256 gespeichert,
   widerrufbar, rotierbar, Rate-Limits pro IP und Gerät.
 - **Autorouting serverseitig** über austauschbaren Adapter (openrouteservice, OSRM, GraphHopper,

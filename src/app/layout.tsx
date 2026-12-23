@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { NativeBoot } from "@/components/NativeBoot";
 
 export const metadata: Metadata = {
   title: "Alpenstich · Race Control",
@@ -21,7 +22,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="icon" href="/icon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
       </head>
-      <body>{children}</body>
+      <body>
+        <NativeBoot />
+        {children}
+      </body>
     </html>
   );
 }

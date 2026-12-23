@@ -1,0 +1,18 @@
+{
+  "appId": "ch.alpenstich.racecontrol",
+  "appName": "Alpenstich",
+  "webDir": "www",
+  "server": {
+    "url": "https://alpenstich-production.up.railway.app",
+    "errorPath": "index.html"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "useLegacyBridge": true,
+    "appendUserAgent": "AlpenstichApp"
+  },
+  "ios": {
+    "contentInset": "never",
+    "appendUserAgent": "AlpenstichApp"
+  }
+}

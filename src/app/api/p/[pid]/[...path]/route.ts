@@ -248,6 +248,21 @@ async function handle(c: Ctx, pid: string, path: string[]) {
     const p = await body(req, z.object({ role: z.enum(["rider", "vehicle"]), label: z.string().min(1).max(60), personName: z.string().max(60).nullable().optional(), source: z.enum(["owntracks", "traccar", "browser"]), userId: uuid.nullable().optional() }));
     return svc.createDevice(db, pid, p, actorOf(c, m.role));
   }
+  if (a === "devices" && b === "app" && M === "POST") {
+    // Handy in der nativen App als eigenen Tracker registrieren
+    const m = await auth("tracking.self");
+    rateLimit(`appdev:${c.user!.id}`, 10);
+    const p = await body(req, z.object({ role: z.enum(["rider", "vehicle"]).optional(), platform: z.enum(["android", "ios"]) }));
+    const role: "rider" | "vehicle" | undefined = m.role === "rider" ? "rider" : m.role === "crew_driver" ? "vehicle" : p.role;
+    if (!role) throw new ApiError(400, "Bitte wählen: Fahrer oder Auto");
+    if (m.role === "rider" && p.role === "vehicle") throw new ApiError(403, "Als Fahrer nur das Fahrer-Gerät");
+    if (m.role === "crew_driver" && p.role === "rider") throw new ApiError(403, "Als Crew-Fahrer nur das Auto-Gerät");
+    const project = (await getProject(db, pid))!;
+    if (project.isDemo) throw new ApiError(409, "Im Demo-Projekt werden nur simulierte Positionen verwendet");
+    const r = await svc.registerAppDevice(db, pid, { id: c.user!.id, label: c.user!.displayName }, role, p.platform, actorOf(c, m.role));
+    publish({ projectId: pid, type: "position" });
+    return { deviceId: r.id, role, username: r.ingestUsername, token: r.token };
+  }
   if (a === "devices" && b && M === "PATCH") {
     const did = uuid.parse(b);
     const p = await body(req, z.object({ trackingEnabled: z.boolean().optional(), revoke: z.boolean().optional(), rotate: z.boolean().optional(), userId: uuid.nullable().optional() }));

@@ -302,3 +302,33 @@ describe("Routenwechsel", () => {
     expect(stops.find((s) => s.code === "S03")!.status).not.toBe("confirmed");
   });
 });
+
+describe("Native App: Handy registriert sich selbst als Tracker", () => {
+  const otReq = (user: string, pw: string) =>
+    new NextRequest("http://localhost:3000/api/ingest/owntracks", {
+      method: "POST",
+      headers: { authorization: "Basic " + Buffer.from(`${user}:${pw}`).toString("base64"), "content-type": "application/json" },
+      body: JSON.stringify({ _type: "location", lat: 46.6, lon: 7.25, tst: Math.floor((Date.now() - 20_000) / 1000), acc: 8 }),
+    });
+  it("Rolle kommt aus der Mitgliedschaft; erneutes Registrieren macht das alte Token ungültig", async () => {
+    const reg = (role: string, body: unknown) => call(projectPOST, req("POST", `/api/p/${pid}/devices/app`, role, body), ["devices", "app"]);
+    expect((await reg("rider", { role: "vehicle", platform: "android" })).status).toBe(403);
+    expect((await reg("crew_driver", { role: "rider", platform: "ios" })).status).toBe(403);
+    expect((await reg("navigator", { platform: "ios" })).status).toBe(400);
+    const r1 = await reg("rider", { platform: "android" });
+    expect(r1.status).toBe(200);
+    const a = (await r1.json()) as { deviceId: string; role: string; username: string; token: string };
+    expect(a.role).toBe("rider");
+    const stored = await db.one<{ token_hash: string; source: string; user_id: string }>(`select token_hash, source, user_id from devices where id=$1`, [a.deviceId]);
+    expect(stored!.source).toBe("app");
+    expect(stored!.user_id).toBe(users.rider);
+    expect(stored!.token_hash).not.toContain(a.token);
+    expect((await owntracksPOST(otReq(a.username, a.token))).status).toBe(200);
+    const b = (await (await reg("rider", { platform: "android" })).json()) as typeof a;
+    expect(b.deviceId).toBe(a.deviceId);
+    expect((await owntracksPOST(otReq(a.username, a.token))).status).toBe(401);
+    expect((await owntracksPOST(otReq(b.username, b.token))).status).toBe(200);
+    const c = (await (await reg("crew_driver", { platform: "ios" })).json()) as typeof a;
+    expect(c.role).toBe("vehicle");
+  });
+});

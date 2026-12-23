@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Alpenstich</string>
+    <string name="title_activity_main">Alpenstich</string>
+    <string name="package_name">ch.alpenstich.racecontrol</string>
+    <string name="custom_url_scheme">ch.alpenstich.racecontrol</string>
+    <string name="capacitor_background_geolocation_notification_channel_name">Standort an Race Control</string>
+    <string name="capacitor_background_geolocation_notification_color">#ff5c8a</string>
+</resources>

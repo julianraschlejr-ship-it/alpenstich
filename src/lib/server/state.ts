@@ -59,6 +59,14 @@ export async function buildSnapshot(db: Db, projectId: string, me: { id: string;
       trail: trailRows.filter((_, i) => i % 2 === 0 || i === trailRows.length - 1).map((r) => [r.lon, r.lat]),
     });
   }
+  // Mehrere Geräte pro Rolle möglich (z. B. OwnTracks + App): pro Rolle zuerst das aktive Gerät mit der
+  // neusten Position. Die Liste wird so sortiert, damit auch alle Ansichten (find nach Rolle) dieses nehmen.
+  deviceViews.sort(
+    (a, b) =>
+      a.role.localeCompare(b.role) ||
+      Number(b.trackingEnabled) - Number(a.trackingEnabled) ||
+      (b.position?.deviceTime ?? 0) - (a.position?.deviceTime ?? 0),
+  );
   const riderDev = deviceViews.find((d) => d.role === "rider") ?? null;
   const carDev = deviceViews.find((d) => d.role === "vehicle") ?? null;
   const riderStatus = liveStatus(riderDev?.position?.deviceTime, now, S.thresholds, riderDev?.trackingEnabled ?? false);

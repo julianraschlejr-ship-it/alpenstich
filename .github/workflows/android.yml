@@ -1,0 +1,89 @@
+# Baut die Android-App (mobile/) und legt sie als Download unter GitHub → Releases → "android-latest" ab.
+# Ohne Signier-Secrets: installierbare APK mit stabilem CI-Schlüssel (zum direkten Installieren, nicht für den Play Store).
+# Mit Secrets ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD:
+# signierte APK + AAB (die AAB wird in der Play Console hochgeladen).
+name: Android-App
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["mobile/**", ".github/workflows/android.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-app
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      VERSION_CODE: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: npm ci
+      - run: npx cap sync android
+
+      - name: Signierschlüssel aus Secrets
+        id: ks
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            echo "path=$RUNNER_TEMP/upload.jks" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Ohne Secrets: gleichbleibender Debug-Schlüssel über den Cache, damit Updates installierbar bleiben
+      - name: Debug-Schlüssel wiederverwenden
+        if: steps.ks.outputs.path == ''
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: alpenstich-debug-keystore-v1
+
+      - name: Bauen (signiert)
+        if: steps.ks.outputs.path != ''
+        working-directory: mobile/android
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ steps.ks.outputs.path }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease bundleRelease
+          mkdir -p ../out
+          cp app/build/outputs/apk/release/app-release.apk ../out/Alpenstich.apk
+          cp app/build/outputs/bundle/release/app-release.aab ../out/Alpenstich-PlayStore.aab
+
+      - name: Bauen (ohne Store-Schlüssel)
+        if: steps.ks.outputs.path == ''
+        working-directory: mobile/android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+          mkdir -p ../out
+          cp app/build/outputs/apk/debug/app-debug.apk ../out/Alpenstich.apk
+
+      - name: Als Download bereitstellen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view android-latest >/dev/null 2>&1 || gh release create android-latest --prerelease --title "Alpenstich Android-App" --notes "Neuste Android-App. Auf dem Handy Alpenstich.apk herunterladen und installieren."
+          gh release edit android-latest --notes "Neuste Android-App (Build ${VERSION_CODE}, $(date -u +%Y-%m-%d)). Auf dem Android-Handy **Alpenstich.apk** herunterladen und öffnen."
+          gh release upload android-latest out/* --clobber
