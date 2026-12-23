@@ -401,6 +401,13 @@ export async function createDevice(db: Db, projectId: string, p: { role: "rider"
  * Pro Person und Rolle gibt es genau ein App-Gerät; erneutes Registrieren erneuert das Token
  * (das alte wird ungültig). Das Token wird nur einmal an die App übergeben und nur gehasht gespeichert.
  */
+export async function deleteAllMessages(db: Db, projectId: string, actor: Actor) {
+  const rows = await db.query<{ id: string }>(`delete from messages where project_id=$1 returning id`, [projectId]);
+  await audit(db, { projectId, actorUserId: actor.id, actorLabel: actor.label, action: "messages_delete_all", entity: "message", details: { count: rows.length } });
+  publish({ projectId, type: "message" });
+  return { deleted: rows.length };
+}
+
 export async function registerAppDevice(db: Db, projectId: string, user: { id: string; label: string }, role: "rider" | "vehicle", platform: string, actor: Actor) {
   const existing = await db.one<{ id: string }>(
     `select id from devices where project_id=$1 and user_id=$2 and role=$3 and source='app' order by created_at desc limit 1`,

@@ -323,6 +323,20 @@ export function MessagesPanel({ snap, now, reload, compact }: { snap: Snapshot; 
           </button>
         </>
       )}
+      {perms.has("data.delete") && snap.messages.length > 0 && (
+        <button
+          className="btn sm danger"
+          style={{ marginTop: 8 }}
+          data-testid="messages-delete-all"
+          onClick={async () => {
+            if (!confirm(`Alle ${snap.messages.length} Nachrichten für alle Crew-Mitglieder endgültig löschen?`)) return;
+            await api(`/api/p/${snap.project.id}/messages`, { method: "DELETE", body: {} });
+            reload();
+          }}
+        >
+          Alle Nachrichten löschen
+        </button>
+      )}
       <div className="col" style={{ marginTop: 8, maxHeight: compact ? 260 : undefined, overflowY: "auto" }}>
         {outbox.map((o) => (
           <div key={o.id} className="small" style={{ borderLeft: "3px solid var(--warn)", paddingLeft: 6 }}>

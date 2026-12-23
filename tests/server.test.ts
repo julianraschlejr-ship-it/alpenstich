@@ -332,3 +332,18 @@ describe("Native App: Handy registriert sich selbst als Tracker", () => {
     expect(c.role).toBe("vehicle");
   });
 });
+
+describe("Alle Nachrichten löschen", () => {
+  it("nur Admin darf; danach sind die Nachrichten weg", async () => {
+    const send = (role: string) => call(projectPOST, req("POST", `/api/p/${pid}/messages`, role, { id: crypto.randomUUID(), code: "MECH", createdAt: Date.now() }), ["messages"]);
+    expect((await send("rider")).status).toBe(200);
+    const del = (role: string) => call(projectPOST, req("DELETE", `/api/p/${pid}/messages`, role, {}), ["messages"]);
+    expect((await del("navigator")).status).toBe(403);
+    expect((await del("rider")).status).toBe(403);
+    const ok = await del("admin");
+    expect(ok.status).toBe(200);
+    expect(((await ok.json()) as { deleted: number }).deleted).toBeGreaterThan(0);
+    const n = await db.one<{ n: number }>(`select count(*)::int n from messages where project_id=$1`, [pid]);
+    expect(n!.n).toBe(0);
+  });
+});

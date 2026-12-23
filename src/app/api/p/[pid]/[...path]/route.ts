@@ -198,6 +198,11 @@ async function handle(c: Ctx, pid: string, path: string[]) {
     );
     return svc.postMessage(db, pid, p, actorOf(c, m.role), m.role);
   }
+  if (a === "messages" && !b && M === "DELETE") {
+    // Alle Nachrichten des Projekts löschen (nur Admin; wird im Audit-Log festgehalten)
+    const m = await auth("data.delete");
+    return svc.deleteAllMessages(db, pid, actorOf(c, m.role));
+  }
   if (a === "messages" && b && d === "ack" && M === "POST") {
     await auth("messages.read");
     await svc.ackMessage(db, pid, uuid.parse(b), c.user!.id);
